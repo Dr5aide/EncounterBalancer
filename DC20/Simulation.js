@@ -1,0 +1,321 @@
+var character_playerSide = [];
+var character_enemySide = [];
+var playerTurnsTaken = 0;
+var numberOfFights = 100;
+var numberOfPlayers = 4;
+var iniativeDC = 20;
+var playersFirst;
+const closeWinThreshhold = 3; // a third
+var additionalSpawnIndex = 1;
+// Statistics
+var totalEasyWins = 0;
+var totalNormalWins = 0;
+var totalCloseWins = 0;
+var totalTPKs = 0;
+var totalInitiativesWon = 0;
+
+function init() {
+    // init radio buttons for scenarios
+    const radioGroup = document.getElementById('radioGroupScenarios');
+    for (let i = 0; i < scenarios.length; i++) {
+        // Create radio input
+        const radioInput = document.createElement('input');
+        radioInput.type = 'radio';
+        radioInput.className = 'form-check-input';
+        radioInput.name = 'dynamicRadio';
+        radioInput.id = `radio-${i}`;
+        radioInput.value = i;
+
+        // Create label
+        const radioLabel = document.createElement('label');
+        radioLabel.className = 'form-check-label';
+        radioLabel.htmlFor = radioInput.id;
+        radioLabel.textContent = scenarios[i].name;
+
+        // Create wrapper div
+        const radioWrapper = document.createElement('div');
+        radioWrapper.className = 'form-check';
+        radioWrapper.appendChild(radioInput);
+        radioWrapper.appendChild(radioLabel);
+
+        // Append the wrapper div to the radioGroup
+        radioGroup.appendChild(radioWrapper);
+
+        // Automatically select the first radio button
+        if (i == 0) {
+            radioInput.checked = true;
+        }
+    }
+    // init StatblockButtonContainer
+    initStatblocks();
+}
+
+function simulate() {
+    numberOfFights = parseInt(document.getElementById("NumberOfFights").value);
+    numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
+    iniativeDC = parseInt(document.getElementById("IniativeDC").value);
+    //
+    var tableBody = document.getElementById("tableContent");
+    tableBody.innerHTML = "";
+    //
+    resetStatistics();
+    for (let i = 0; i < numberOfFights; i++) {
+        startGroupFigth()
+        // 
+        noteStatistics();
+        // Create a new row
+        const newRow = document.createElement('tr');
+        // Create two new cells for the row
+        const cell1 = document.createElement('td');
+        const cell2 = document.createElement('td');
+        const cell3 = document.createElement('td');
+        // Fill the cells with values
+        cell1.innerHTML = getResult();
+        cell2.textContent = playerTurnsTaken;
+        cell3.innerHTML = getInitiativeWon();
+        // Append the cells to the new row
+        newRow.appendChild(cell1);
+        newRow.appendChild(cell2);
+        newRow.appendChild(cell3);
+        // Append the new row to the table body
+        tableBody.appendChild(newRow);
+    }
+    displayStatistics();
+}
+
+function resetStatistics() {
+    totalEasyWins = 0;
+    totalNormalWins = 0;
+    totalCloseWins = 0;
+    totalTPKs = 0;
+    totalInitiativesWon = 0;
+}
+
+function noteStatistics() {
+    if (numberOfPlayersAlive() == numberOfPlayers) {
+        totalEasyWins++;
+    }
+    else if (numberOfPlayersAlive() > numberOfPlayers / closeWinThreshhold) {
+        totalNormalWins++;
+    }
+    else if (numberOfPlayersAlive() == 0) {
+        totalTPKs++;
+    }
+    else {
+        totalCloseWins++;
+    }
+    if (playersFirst) {
+        totalInitiativesWon++;
+    }
+}
+
+function displayStatistics() {
+    document.getElementById("EasyWinField").innerHTML = "Easy win: " + Math.round(totalEasyWins / numberOfFights * 100) + "%";
+    document.getElementById("NormalWinField").innerHTML = "<span style=\"color: green;\">Normal win: " + Math.round(totalNormalWins / numberOfFights * 100) + "%</span>";
+    document.getElementById("CloseWinField").innerHTML = "<span style=\"color: yellow;\">Close win: " + Math.round(totalCloseWins / numberOfFights * 100) + "%</span>";
+    document.getElementById("TPKField").innerHTML = "<span style=\"color: red;\">TPK: " + Math.round(totalTPKs / numberOfFights * 100) + "%</span>";
+    document.getElementById("InitiativeField").innerHTML = "Initiative: " + Math.round(totalInitiativesWon / numberOfFights * 100) + "%";
+}
+
+function startGroupFigth() {
+    // reset variables
+    additionalSpawnIndex = 1;
+    // playerSide
+    character_playerSide = [];
+    for (let i = 0; i < numberOfPlayers; i++) {
+        character_playerSide.push(new DummyBarbarian({ name: "Player " + (i + 1), MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }));
+    }
+    // enemySide
+    loadEnemyScenario();
+    //
+    console.log("Fight");
+    console.log(character_playerSide);
+    console.log("vs");
+    console.log(character_enemySide);
+    // actual fight
+    fight(character_playerSide, character_enemySide);
+    sumUpFigth();
+}
+
+function loadEnemyScenario() {
+    character_enemySide = [];
+    //
+    const radioGroup = document.getElementById('radioGroupScenarios');
+    // Get all radio inputs
+    const radios = radioGroup.querySelectorAll('input[type="radio"]');
+    // Default value if no radio button is selected
+    let selectedIndex = -1;
+    // Find the index of the selected radio button
+    radios.forEach((radio, index) => {
+        if (radio.checked) {
+            selectedIndex = index;
+        }
+    });
+    // Instatiate the Scenario
+    for (let i = 0; i < scenarios[selectedIndex].enemies.length; i++) {
+        var iEnemy = scenarios[selectedIndex].enemies[i];
+        addEnemy({ enemyBlueprint: iEnemy })
+    }
+}
+
+function addEnemy({ enemyBlueprint }) {
+    var spawnedEnemy = new enemyBlueprint.class(enemyBlueprint.constructorObject);
+    character_enemySide.push(spawnedEnemy);
+}
+
+function sumUpFigth() {
+    if (charactersStillAlive(character_playerSide)) {
+        console.log("Players won.")
+    }
+    if (charactersStillAlive(character_enemySide)) {
+        console.log("Enemies won.")
+    }
+    console.log("Players still alive: " + numberOfPlayersAlive());
+    console.log("Enemies still alive: " + numberOfEnemiesAlive());
+    console.log("Turns until end: " + playerTurnsTaken);
+}
+
+function getResult() {
+    if (numberOfPlayersAlive() == numberOfPlayers) {
+        return "All survived";
+    }
+    if (numberOfPlayersAlive() > numberOfPlayers / closeWinThreshhold) {
+        return "<span style=\"color: green;\">" + numberOfPlayersAlive() + " survived</span>";
+    }
+    if (numberOfPlayersAlive() == 0) {
+        return "<span style=\"color: red;\">TPK</span>";
+    }
+    return "<span style=\"color: yellow;\">" + numberOfPlayersAlive() + " survived</span>";
+}
+function getInitiativeWon() {
+    if (playersFirst) {
+        return "<span style=\"color: green;\"> true </span>";
+    }
+    else {
+        return "<span style=\"color: red;\"> false </span>";
+    }
+}
+
+function fight(character_playerSide, character_enemySide) {
+    // roll for initiative
+    for (let i = 0; i < character_playerSide.length; i++) {
+        character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({ advantage: 0 });
+    }
+    // order players
+    bubbleSortDescending(character_playerSide, "initiativeRoll");
+    // player or enemies first?
+    playersFirst = character_playerSide[0].initiativeRoll > iniativeDC;
+    // takeTurns
+    var turnPartPerPlayer = 1 / character_playerSide.length;
+    var turnPartPerEnemy = 1 / character_enemySide.length;
+    var playersTurnProgress = 0;
+    var enemiesTurnProgress = 0;
+    for (let i = 0; playersTurnProgress < 100; i++) {
+        // Determine which teams turn it is
+        var playerTurn;
+        if (playersTurnProgress == enemiesTurnProgress) {
+            playerTurn = playersFirst
+        }
+        if (playersTurnProgress < enemiesTurnProgress) {
+            playerTurn = true;
+        }
+        if (playersTurnProgress > enemiesTurnProgress) {
+            playerTurn = false;
+        }
+        // let the character take a turn
+        if (playerTurn) {
+            // Determine whose turn it is
+            var playerIndex = Math.floor((playersTurnProgress % 1) * character_playerSide.length);
+            // take the turn 
+            character_playerSide[playerIndex].takeTurn({ enemyList: character_enemySide, allyList: character_playerSide });
+            character_playerSide[playerIndex].resetAfterTurn();
+            // progress the turn
+            playersTurnProgress += turnPartPerPlayer;
+        }
+        else {
+            // Determine whose turn it is
+            var enemyIndex = Math.floor((enemiesTurnProgress % 1) * character_enemySide.length);
+            // take the turn
+            character_enemySide[enemyIndex].takeTurn({ enemyList: character_playerSide, allyList: character_enemySide });
+            character_enemySide[enemyIndex].resetAfterTurn();
+            // progress the turn
+            enemiesTurnProgress += turnPartPerEnemy;
+        }
+        if (!(charactersStillAlive(character_playerSide) && charactersStillAlive(character_enemySide))) {
+            break;
+        }
+    }
+    playerTurnsTaken = playersTurnProgress;
+}
+
+function charactersStillAlive(characterArray) {
+    if (numberOfCharactersStillAlive(characterArray) > 0) {
+        return true;
+    }
+    return false;
+}
+
+function numberOfPlayersAlive() {
+    return numberOfCharactersStillAlive(character_playerSide);
+}
+function numberOfEnemiesAlive() {
+    return numberOfCharactersStillAlive(character_enemySide);
+}
+function numberOfCharactersStillAlive(characterArray) {
+    var numberStillAlive = 0;
+    for (let i = 0; i < characterArray.length; i++) {
+        if (characterArray[i].getHP() > 0) {
+            numberStillAlive++;
+        }
+    }
+    return numberStillAlive;
+}
+
+function getEnemyArrayFor(character) {
+    for (let i = 0; i < character_enemySide.length; i++) {
+        if (character_enemySide[i] == character) {
+            return character_playerSide;
+        }
+    }
+    return character_enemySide;
+}
+
+//GPT
+// Bubble sort function to sort by age
+function bubbleSort(arr, key) {
+    let len = arr.length;
+    let swapped;
+
+    do {
+        swapped = false;
+        for (let i = 0; i < len - 1; i++) {
+            if (arr[i][key] > arr[i + 1][key]) {
+                // Swap the elements
+                let temp = arr[i];
+                arr[i] = arr[i + 1];
+                arr[i + 1] = temp;
+                swapped = true;
+            }
+        }
+        len--; // reduce the length of the array to be sorted
+    } while (swapped);
+}
+function bubbleSortDescending(arr, key) {
+    let len = arr.length;
+    let swapped;
+
+    do {
+        swapped = false;
+        for (let i = 0; i < len - 1; i++) {
+            // Change the comparison for descending order
+            if (arr[i][key] < arr[i + 1][key]) {
+                // Swap the elements
+                let temp = arr[i];
+                arr[i] = arr[i + 1];
+                arr[i + 1] = temp;
+                swapped = true;
+            }
+        }
+        len--; // Reduce the length of the array to be sorted
+    } while (swapped);
+}
