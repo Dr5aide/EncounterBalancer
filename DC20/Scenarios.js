@@ -3,20 +3,20 @@ const scenarios = [
     {
         name: "4 Barbarians",
         characters: [{
-            class: DummyBarbarian,
-            constructorObject: { name: "Barb 1", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 1", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
         },
         {
-            class: DummyBarbarian,
-            constructorObject: { name: "Barb 2", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 2", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
         },
         {
-            class: DummyBarbarian,
-            constructorObject: { name: "Barb 3", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 3", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
         },
         {
-            class: DummyBarbarian,
-            constructorObject: { name: "Barb 4", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 4", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
         }]
     },
     {

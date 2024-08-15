@@ -1,5 +1,5 @@
 // Just fold the classes in that you don't need for reference
-class DummyBarbarian extends Character {
+class Barbarian extends Character {
     constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, armor, physicalSaveBonus, mentalSaveBonus, master }) {
         super({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, armor, physicalSaveBonus, mentalSaveBonus, master })
         this.rageCounter = 0;

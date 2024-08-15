@@ -208,10 +208,12 @@ function loadEnemyScenario() {
 
 function addPlayer({ playerBlueprint }) {
     var spawnedPlayer = new playerBlueprint.class(playerBlueprint.constructorObject);
+    spawnedPlayer.name = "Player " + spawnedPlayer.name;
     character_playerSide.push(spawnedPlayer);
 }
 function addEnemy({ enemyBlueprint }) {
     var spawnedEnemy = new enemyBlueprint.class(enemyBlueprint.constructorObject);
+    spawnedEnemy.name = "Enemy " + spawnedEnemy.name;
     character_enemySide.push(spawnedEnemy);
 }
 
