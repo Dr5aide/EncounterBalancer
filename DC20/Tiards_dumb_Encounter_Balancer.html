@@ -51,11 +51,13 @@ simulate();">
             <input type="number" class="form-control" id="NumberOfFights" value="100" step="1" min="0"
               onfocusout="validity.valid||(value='');">
           </div>
+          <!--
           <div class="form-group" style="margin-bottom: 12px">
             <label for="NumberOfPlayers" title="in kg">Number of Players</label>
             <input type="number" class="form-control" id="NumberOfPlayers" value="4" step="1" min="0"
               onfocusout="validity.valid||(value='');">
           </div>
+          -->
           <div class="form-group" style="margin-bottom: 12px">
             <label for="IniativeDC" title="in kg">Iniative DC</label>
             <input type="number" class="form-control" id="IniativeDC" value="20" step="1" min="0"
@@ -65,8 +67,8 @@ simulate();">
             <button type="button" class="btn btn-secondary" onclick=""></button>
             <button type="button" class="float-right btn btn-primary" onclick="simulate()">Simulate</button>
           </div>
-          <div class="row" style="margin-left: -10px; margin-top: 25px; width: 360px;">
-            <div class="col-md-5" style="width: 100px;">
+          <div class="row" style="margin-left: -10px; margin-top: 25px; width: 420px;">
+            <div class="col-md-6" style="width: 100px;">
               <div class="form-group">
                 <label class="form-label">Players</label>
                 <div id="radioGroupPlayerScenarios" class="form-group">
@@ -74,7 +76,7 @@ simulate();">
                 </div>
               </div>
             </div>
-            <div class="col-md-5 ml-auto">
+            <div class="col-md-6 ml-auto">
               <div class="form-group">
                 <label class="form-label">Enemies</label>
                 <div id="radioGroupEnemyScenarios" class="form-group">

@@ -1,8 +1,8 @@
 var character_playerSide = [];
+var character_playerSide_ordered = [];
 var character_enemySide = [];
 var playerTurnsTaken = 0;
 var numberOfFights = 100;
-var numberOfPlayers = 4;
 var iniativeDC = 20;
 var playersFirst;
 const closeWinThreshhold = 3; // a third
@@ -83,7 +83,7 @@ function init() {
 
 function simulate() {
     numberOfFights = parseInt(document.getElementById("NumberOfFights").value);
-    numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
+    //numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
     iniativeDC = parseInt(document.getElementById("IniativeDC").value);
     //
     var tableBody = document.getElementById("tableContent");
@@ -123,10 +123,10 @@ function resetStatistics() {
 }
 
 function noteStatistics() {
-    if (numberOfPlayersAlive() == numberOfPlayers) {
+    if (numberOfPlayersAlive() == character_playerSide.length) {
         totalEasyWins++;
     }
-    else if (numberOfPlayersAlive() > numberOfPlayers / closeWinThreshhold) {
+    else if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
         totalNormalWins++;
     }
     else if (numberOfPlayersAlive() == 0) {
@@ -166,7 +166,6 @@ function startGroupFigth() {
 }
 
 function loadPlayerScenario() {
-    console.log("Trying to load players");
     character_playerSide = [];
     //
     const radioGroup = document.getElementById('radioGroupPlayerScenarios');
@@ -180,10 +179,8 @@ function loadPlayerScenario() {
             selectedIndex = index;
         }
     });
-    console.log("Selected player scenario radio button index: " + selectedIndex);
     // Instatiate the Scenario
     for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
-        console.log("instantiate player character with index: " + i);
         var iPlayer = scenarios[selectedIndex].characters[i];
         addPlayer({ playerBlueprint: iPlayer })
     }
@@ -210,8 +207,6 @@ function loadEnemyScenario() {
 }
 
 function addPlayer({ playerBlueprint }) {
-    console.log("Trying to add this player:");
-    console.log(playerBlueprint);
     var spawnedPlayer = new playerBlueprint.class(playerBlueprint.constructorObject);
     character_playerSide.push(spawnedPlayer);
 }
@@ -233,10 +228,10 @@ function sumUpFigth() {
 }
 
 function getResult() {
-    if (numberOfPlayersAlive() == numberOfPlayers) {
+    if (numberOfPlayersAlive() == character_playerSide.length) {
         return "All survived";
     }
-    if (numberOfPlayersAlive() > numberOfPlayers / closeWinThreshhold) {
+    if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
         return "<span style=\"color: green;\">" + numberOfPlayersAlive() + " survived</span>";
     }
     if (numberOfPlayersAlive() == 0) {
@@ -259,14 +254,8 @@ function fight(character_playerSide, character_enemySide) {
         character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({ advantage: 0 });
     }
     // order players
-    console.log("character_playerSide:");
-    console.log(character_playerSide);
-    var character_playerSide_ordered = character_playerSide;
+    character_playerSide_ordered = character_playerSide;
     bubbleSortDescending(character_playerSide_ordered, "initiativeRoll");
-    console.log("character_playerSide_ordered:");
-    console.log(character_playerSide_ordered);
-    console.log("character_enemySide:");
-    console.log(character_enemySide);
     // player or enemies first?
     playersFirst = character_playerSide_ordered[0].initiativeRoll > iniativeDC;
     // takeTurns
@@ -333,6 +322,15 @@ function numberOfCharactersStillAlive(characterArray) {
         }
     }
     return numberStillAlive;
+}
+
+function isThisAnEnemy(character) {
+    for (let i = 0; i < character_enemySide.length; i++) {
+        if (character_enemySide[i] == character) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function getEnemyArrayFor(character) {

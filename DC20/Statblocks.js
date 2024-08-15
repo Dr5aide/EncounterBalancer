@@ -9,8 +9,9 @@ function initStatblocks() {
         // Create the label
         const label = document.createElement('label');
         label.className = 'mr-2';
-        label.textContent = allCharacters[i].name;
+        label.textContent = removeDigitFromEnd(allCharacters[i].name);
         label.htmlFor = `button-${i}`;
+        label.style = "margin-left: 10px;"
 
         // Create the button
         const button = document.createElement('button');
@@ -67,4 +68,14 @@ function getAllCharacters() {
         exampleCharacters[i] = new enemyBlueprint.class(enemyBlueprint.constructorObject);
     }
     return exampleCharacters;
+}
+
+function removeDigitFromEnd(str) {
+    // Check if the last character is a digit
+    if (str.length > 0 && /\d$/.test(str)) {
+        // Remove the last character and return the string
+        return str.slice(0, -1);
+    }
+    // Return the original string if the last character is not a digit
+    return str;
 }

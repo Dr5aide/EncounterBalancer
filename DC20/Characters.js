@@ -379,11 +379,16 @@ class BefallenerZombie extends Character {
         if (damageTypesThatSpawnMaggots.includes(damageType)) {
             console.log(this.name + " spawns a maggot, because of the damage taken");
             //
-            var enemyBlueprint = {
+            var maggotBlueprint = {
                 class: Riesenmade,
                 constructorObject: { name: "Riesenmade " + additionalSpawnIndex, MIG: 1, AGI: 2, CHA: 1, INT: -2, Lvl: 1, AP: 4, SP: 0, MP: 0, baseHP: 4, armor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: this }
             };
-            addEnemy({ enemyBlueprint: enemyBlueprint });
+            if (isThisAnEnemy(this)) {
+                addEnemy({ enemyBlueprint: maggotBlueprint });
+            }
+            else {
+                addPlayer({ playerBlueprint: maggotBlueprint });
+            }
             additionalSpawnIndex++;
         }
     }
