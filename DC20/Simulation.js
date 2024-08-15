@@ -15,15 +15,46 @@ var totalTPKs = 0;
 var totalInitiativesWon = 0;
 
 function init() {
-    // init radio buttons for scenarios
-    const radioGroup = document.getElementById('radioGroupScenarios');
+    // init radio buttons for enemy scenarios
+    var radioGroup = document.getElementById('radioGroupPlayerScenarios');
     for (let i = 0; i < scenarios.length; i++) {
         // Create radio input
         const radioInput = document.createElement('input');
         radioInput.type = 'radio';
         radioInput.className = 'form-check-input';
-        radioInput.name = 'dynamicRadio';
-        radioInput.id = `radio-${i}`;
+        radioInput.name = 'dynamicRadioPlayers';
+        radioInput.id = `radio-${i}-Players`;
+        radioInput.value = i;
+
+        // Create label
+        const radioLabel = document.createElement('label');
+        radioLabel.className = 'form-check-label';
+        radioLabel.htmlFor = radioInput.id;
+        radioLabel.textContent = scenarios[i].name;
+
+        // Create wrapper div
+        const radioWrapper = document.createElement('div');
+        radioWrapper.className = 'form-check';
+        radioWrapper.appendChild(radioInput);
+        radioWrapper.appendChild(radioLabel);
+
+        // Append the wrapper div to the radioGroup
+        radioGroup.appendChild(radioWrapper);
+
+        // Automatically select the first radio button
+        if (i == 0) {
+            radioInput.checked = true;
+        }
+    }
+    // init radio buttons for enemy scenarios
+    radioGroup = document.getElementById('radioGroupEnemyScenarios');
+    for (let i = 0; i < scenarios.length; i++) {
+        // Create radio input
+        const radioInput = document.createElement('input');
+        radioInput.type = 'radio';
+        radioInput.className = 'form-check-input';
+        radioInput.name = 'dynamicRadioEnemies';
+        radioInput.id = `radio-${i}-Enemies`;
         radioInput.value = i;
 
         // Create label
@@ -121,10 +152,7 @@ function startGroupFigth() {
     // reset variables
     additionalSpawnIndex = 1;
     // playerSide
-    character_playerSide = [];
-    for (let i = 0; i < numberOfPlayers; i++) {
-        character_playerSide.push(new DummyBarbarian({ name: "Player " + (i + 1), MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, armor: 1, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }));
-    }
+    loadPlayerScenario();
     // enemySide
     loadEnemyScenario();
     //
@@ -137,10 +165,33 @@ function startGroupFigth() {
     sumUpFigth();
 }
 
+function loadPlayerScenario() {
+    console.log("Trying to load players");
+    character_playerSide = [];
+    //
+    const radioGroup = document.getElementById('radioGroupPlayerScenarios');
+    // Get all radio inputs
+    const radios = radioGroup.querySelectorAll('input[type="radio"]');
+    // Default value if no radio button is selected
+    let selectedIndex = -1;
+    // Find the index of the selected radio button
+    radios.forEach((radio, index) => {
+        if (radio.checked) {
+            selectedIndex = index;
+        }
+    });
+    console.log("Selected player scenario radio button index: " + selectedIndex);
+    // Instatiate the Scenario
+    for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
+        console.log("instantiate player character with index: " + i);
+        var iPlayer = scenarios[selectedIndex].characters[i];
+        addPlayer({ playerBlueprint: iPlayer })
+    }
+}
 function loadEnemyScenario() {
     character_enemySide = [];
     //
-    const radioGroup = document.getElementById('radioGroupScenarios');
+    const radioGroup = document.getElementById('radioGroupEnemyScenarios');
     // Get all radio inputs
     const radios = radioGroup.querySelectorAll('input[type="radio"]');
     // Default value if no radio button is selected
@@ -152,12 +203,18 @@ function loadEnemyScenario() {
         }
     });
     // Instatiate the Scenario
-    for (let i = 0; i < scenarios[selectedIndex].enemies.length; i++) {
-        var iEnemy = scenarios[selectedIndex].enemies[i];
+    for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
+        var iEnemy = scenarios[selectedIndex].characters[i];
         addEnemy({ enemyBlueprint: iEnemy })
     }
 }
 
+function addPlayer({ playerBlueprint }) {
+    console.log("Trying to add this player:");
+    console.log(playerBlueprint);
+    var spawnedPlayer = new playerBlueprint.class(playerBlueprint.constructorObject);
+    character_playerSide.push(spawnedPlayer);
+}
 function addEnemy({ enemyBlueprint }) {
     var spawnedEnemy = new enemyBlueprint.class(enemyBlueprint.constructorObject);
     character_enemySide.push(spawnedEnemy);
@@ -202,8 +259,14 @@ function fight(character_playerSide, character_enemySide) {
         character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({ advantage: 0 });
     }
     // order players
+    console.log("character_playerSide:");
+    console.log(character_playerSide);
     var character_playerSide_ordered = character_playerSide;
     bubbleSortDescending(character_playerSide_ordered, "initiativeRoll");
+    console.log("character_playerSide_ordered:");
+    console.log(character_playerSide_ordered);
+    console.log("character_enemySide:");
+    console.log(character_enemySide);
     // player or enemies first?
     playersFirst = character_playerSide_ordered[0].initiativeRoll > iniativeDC;
     // takeTurns

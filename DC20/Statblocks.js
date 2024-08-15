@@ -63,7 +63,7 @@ function fillModal(index) {
 function getAllCharacters() {
     var exampleCharacters = [];
     for (let i = 0; i < scenarios.length; i++) {
-        var enemyBlueprint = scenarios[i].enemies[0];
+        var enemyBlueprint = scenarios[i].characters[0];
         exampleCharacters[i] = new enemyBlueprint.class(enemyBlueprint.constructorObject);
     }
     return exampleCharacters;
