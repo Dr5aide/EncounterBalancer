@@ -202,9 +202,10 @@ function fight(character_playerSide, character_enemySide) {
         character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({ advantage: 0 });
     }
     // order players
-    bubbleSortDescending(character_playerSide, "initiativeRoll");
+    var character_playerSide_ordered = character_playerSide;
+    bubbleSortDescending(character_playerSide_ordered, "initiativeRoll");
     // player or enemies first?
-    playersFirst = character_playerSide[0].initiativeRoll > iniativeDC;
+    playersFirst = character_playerSide_ordered[0].initiativeRoll > iniativeDC;
     // takeTurns
     var turnPartPerPlayer = 1 / character_playerSide.length;
     var turnPartPerEnemy = 1 / character_enemySide.length;
@@ -227,8 +228,8 @@ function fight(character_playerSide, character_enemySide) {
             // Determine whose turn it is
             var playerIndex = Math.floor((playersTurnProgress % 1) * character_playerSide.length);
             // take the turn 
-            character_playerSide[playerIndex].takeTurn({ enemyList: character_enemySide, allyList: character_playerSide });
-            character_playerSide[playerIndex].resetAfterTurn();
+            character_playerSide_ordered[playerIndex].takeTurn({ enemyList: character_enemySide, allyList: character_playerSide });
+            character_playerSide_ordered[playerIndex].resetAfterTurn();
             // progress the turn
             playersTurnProgress += turnPartPerPlayer;
         }

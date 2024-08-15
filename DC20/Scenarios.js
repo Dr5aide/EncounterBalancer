@@ -1,3 +1,4 @@
+// The character are targeted and focused dead in descending order (So Tanks should be first etc.)
 const scenarios = [
     {
         name: "4 Barbarians",
