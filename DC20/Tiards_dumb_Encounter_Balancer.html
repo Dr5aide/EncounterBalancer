@@ -64,8 +64,8 @@ simulate();">
               onfocusout="validity.valid||(value='');">
           </div>
           <div class="form-group" style="margin-bottom: 12px">
-            <button type="button" class="btn btn-secondary" onclick=""></button>
-            <button type="button" class="float-right btn btn-primary" onclick="simulate()">Simulate</button>
+            <button type="button" class="float-right btn btn-primary" tabindex="1"
+              onclick="simulate()">Simulate</button>
           </div>
           <div class="row" style="margin-left: -10px; margin-top: 25px; width: 420px;">
             <div class="col-md-6" style="width: 100px;">
@@ -84,8 +84,12 @@ simulate();">
                 </div>
               </div>
             </div>
-
           </div>
+          <!-- Dummy Button to catch onEnter-->
+          <button class="float-right btn btn-primary p-1" style="position: absolute; left: -2000px" title="Dummy Button"
+            onclick=""></button>
+          <!-- Statblock Buttons-->
+          <label class="form-label" style="margin-bottom: -20px; margin-top: 10px;">Statblocks</label>
           <div class="container mt-4">
             <div id="StatblockButtonContainer" class="d-flex flex-column"></div>
           </div>

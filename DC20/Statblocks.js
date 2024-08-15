@@ -41,8 +41,11 @@ function fillModal(index) {
 
     const character = getAllCharacters()[index]; // Assuming getAllCharacters() returns an array of character objects
 
+    // Define an array of keys that you want to display in the table
+    const keysToDisplay = ['MIG', 'AGI', 'CHA', 'INT', 'prime', 'Lvl', 'CM', 'AP', 'SP', 'MP', 'HP', 'armor', 'PD', 'MD', 'physicalSaveBonus', 'mentalSaveBonus'];
+
     // Iterate over the character properties and populate the table
-    for (const key in character) {
+    keysToDisplay.forEach(key => {
         if (character.hasOwnProperty(key)) {
             const row = document.createElement('tr');
 
@@ -57,7 +60,7 @@ function fillModal(index) {
 
             tableBody.appendChild(row);
         }
-    }
+    });
 
 }
 
