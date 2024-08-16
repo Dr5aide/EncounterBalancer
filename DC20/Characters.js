@@ -1,7 +1,7 @@
 // Just fold the classes in that you don't need for reference
 class Barbarian extends Character {
-    constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, armor, physicalSaveBonus, mentalSaveBonus, master }) {
-        super({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, armor, physicalSaveBonus, mentalSaveBonus, master })
+    constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, physicalArmor, mysticalArmor, physicalSaveBonus, mentalSaveBonus, master }) {
+        super({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, physicalArmor, mysticalArmor, physicalSaveBonus, mentalSaveBonus, master })
         this.rageCounter = 0;
         this.rageResistances = [DamageTypes.BLUDGEONING, DamageTypes.PIERCING, DamageTypes.SLASHING];
     }
@@ -381,7 +381,7 @@ class BefallenerZombie extends Character {
             //
             var maggotBlueprint = {
                 class: Riesenmade,
-                constructorObject: { name: "Riesenmade " + additionalSpawnIndex, MIG: 1, AGI: 2, CHA: 1, INT: -2, Lvl: 1, AP: 4, SP: 0, MP: 0, baseHP: 4, armor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: this }
+                constructorObject: { name: "Riesenmade " + additionalSpawnIndex, MIG: 1, AGI: 2, CHA: 1, INT: -2, Lvl: 1, AP: 4, SP: 0, MP: 0, baseHP: 4, physicalArmor: 0, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: this }
             };
             if (isThisAnEnemy(this)) {
                 addEnemy({ enemyBlueprint: maggotBlueprint });

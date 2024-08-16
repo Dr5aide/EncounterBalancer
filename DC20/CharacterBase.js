@@ -1,6 +1,6 @@
 class Character {
     // Constructor function to initialize the properties of the class
-    constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, armor, physicalSaveBonus, mentalSaveBonus, master }) {
+    constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, physicalArmor, mysticalArmor, physicalSaveBonus, mentalSaveBonus, master }) {
         // Properties (variables)
         this.name = name;
 
@@ -18,10 +18,11 @@ class Character {
         this.MP = MP;
 
         this.HP = baseHP + this.MIG + this.Lvl;
-        this.armor = armor;
+        this.physicalArmor = physicalArmor;
+        this.mysticalArmor = mysticalArmor;
 
-        this.PD = 10 + this.AGI + this.armor;
-        this.MD = 10 + this.CHA + this.INT;
+        this.PD = 8 + this.CM + this.AGI + this.physicalArmor;
+        this.MD = 8 + this.CM + this.CHA + this.INT + this.mysticalArmor;
 
         this.physicalSaveBonus = physicalSaveBonus;
         this.mentalSaveBonus = mentalSaveBonus;
