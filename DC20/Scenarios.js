@@ -1,6 +1,21 @@
 // The character are targeted and focused dead in descending order (So Tanks should be first etc.)
 const scenarios = [
     {
+        name: "3 Barbarians",
+        characters: [{
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 1", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, physicalArmor: 1, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+        },
+        {
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 2", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, physicalArmor: 1, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+        },
+        {
+            class: Barbarian,
+            constructorObject: { name: "Barbarian 3", MIG: 3, AGI: 1, CHA: -2, INT: 3, Lvl: 2, AP: 4, SP: 3, MP: 0, baseHP: 6, physicalArmor: 1, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 1, master: false }
+        }]
+    },
+    {
         name: "4 Barbarians",
         characters: [{
             class: Barbarian,
@@ -65,6 +80,17 @@ const scenarios = [
         }]
     },
     {
+        name: "2 Hunderhänder (nerfed)",
+        characters: [{
+            class: Hunderthaender,
+            constructorObject: { name: "nerfed Hunderthänder 1", MIG: 0, AGI: 3, CHA: -2, INT: 0, Lvl: 2, AP: 4, SP: 0, MP: 0, baseHP: 7, physicalArmor: 0, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: false }
+        },
+        {
+            class: Hunderthaender,
+            constructorObject: { name: "nerfed Hunderhänder 2", MIG: 0, AGI: 3, CHA: -2, INT: 0, Lvl: 2, AP: 4, SP: 0, MP: 0, baseHP: 7, physicalArmor: 0, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: false }
+        }]
+    },
+    {
         name: "1 Befallener Zombie",
         characters: [{
             class: BefallenerZombie,
@@ -72,10 +98,24 @@ const scenarios = [
         }]
     },
     {
+        name: "1 Befallener Zombie (nerfed)",
+        characters: [{
+            class: BefallenerZombie,
+            constructorObject: { name: "nerfed Befallener Zombie", MIG: 2, AGI: -1, CHA: -1, INT: -2, Lvl: 4, AP: 3, SP: 0, MP: 0, baseHP: 16, physicalArmor: 0, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: false }
+        }]
+    },
+    {
         name: "1 Riesenhuhn",
         characters: [{
             class: Riesenhuhn,
             constructorObject: { name: "Riesenhuhn", MIG: 4, AGI: 1, CHA: 1, INT: -2, Lvl: 6, AP: 4, SP: 0, MP: 0, baseHP: 38, physicalArmor: 2, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: false }
+        }]
+    },
+    {
+        name: "1 Riesenhuhn (nerfed)",
+        characters: [{
+            class: Riesenhuhn,
+            constructorObject: { name: "nerfed Riesenhuhn", MIG: 3, AGI: 1, CHA: 1, INT: -2, Lvl: 4, AP: 4, SP: 0, MP: 0, baseHP: 28, physicalArmor: 2, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: false }
         }]
     }
 ]
