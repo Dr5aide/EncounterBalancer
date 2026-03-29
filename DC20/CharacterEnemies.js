@@ -1,86 +1,6 @@
 // Just fold the classes in that you don't need for reference
-class Barbarian extends Character {
-    constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, physicalArmor, mysticalArmor, physicalSaveBonus, mentalSaveBonus, master }) {
-        super({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, physicalArmor, mysticalArmor, physicalSaveBonus, mentalSaveBonus, master })
-        this.rageCounter = 0;
-        this.rageResistances = [DamageTypes.BLUDGEONING, DamageTypes.PIERCING, DamageTypes.SLASHING];
-    }
-    // Methods
-    takeTurn({ enemyList, allyList }) {
-        // Basecall
-        if (super.takeTurn({ enemyList, allyList }) === false) {
-            return;
-        }
-        // Order in which this character tries to act
-        if (this.wantsToRage()) { this.rage() };
-        if (this.wantsToBigBonk()) { this.bigBonk(enemyList) };
-    }
-    countDown() {
-        super.countDown();
-        this.rageCounter--;
-    }
-
-    takeDamage({ damageAmount, damageType }) {
-        if (this.rageCounter > 0) {
-            if (this.rageResistances.includes(damageType)) {
-                damageAmount = Math.ceil(damageAmount / 2);
-            }
-        }
-        //
-        super.takeDamage({ damageAmount, damageType });
-    }
-
-    wantsToRage() {
-        return (this.rageCounter <= 0 && this.AP >= 1 && this.SP >= 1);
-    }
-    rage() {
-        this.AP--;
-        this.SP--;
-        this.rageCounter = 5;
-    }
-
-    wantsToBigBonk() {
-        return (this.AP >= 1);
-    }
-    bigBonk(enemyList) {
-        var target = this.determineTarget(enemyList);
-        if (target === false) {
-            return;
-        }
-        //
-        var powerAttackStacks = Math.floor(this.AP) - 1;
-        // Rage bonus damage
-        if (this.rageCounter > 0) {
-            powerAttackStacks++;
-        }
-        this.AP = 0;
-        // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
-        console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
-            // heavy, brutal etc.
-            powerAttackStacks += Math.floor((attackCheck - target.getPD()) / 5);
-            //deal damage
-            var damageAmount = 2 + powerAttackStacks;
-            var damageType = DamageTypes.SLASHING;
-            target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
-        }
-        else {
-            console.log("Miss");
-        }
-    }
-
-    // Getter
-    getPD() {
-        if (this.rageCounter > 0) {
-            return this.PD - 5;
-        }
-        return this.PD;
-    }
-}
-
 // Wolf from: https://www.youtube.com/watch?v=b66lW2Mw-ug&t=902s with +2 AP for prone, because prone is scary shit
-class Wolf extends Character {
+class Wolf extends EnemyCharacter {
     // Methods
     takeTurn({ enemyList, allyList }) {
         // Basecall
@@ -88,15 +8,25 @@ class Wolf extends Character {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToTearApart(enemyList)) { this.tearApart(enemyList) };
-        if (this.wantsToTearApart(enemyList)) { this.tearApart(enemyList) };
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
-        if (this.wantsToTearApart(enemyList)) { this.tearApart(enemyList) };
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
+        if (this.wantsToTearApart(enemyList)) {
+            this.tearApart(enemyList);
+        }
+        if (this.wantsToTearApart(enemyList)) {
+            this.tearApart(enemyList);
+        }
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
+        if (this.wantsToTearApart(enemyList)) {
+            this.tearApart(enemyList);
+        }
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
     }
 
     wantsToBiteOrClaw() {
-        return (this.AP >= 1);
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -112,7 +42,10 @@ class Wolf extends Character {
             triesToProne = true;
         }
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -124,21 +57,29 @@ class Wolf extends Character {
             // Prone Attack Enhancement
             if (triesToProne) {
                 var save = target.rollPhysicalSave();
-                console.log(this.name + " tries to prone with DC of " + this.getSaveDC() + " against a save of " + save);
+                console.log(
+                    this.name +
+                        " tries to prone with DC of " +
+                        this.getSaveDC() +
+                        " against a save of " +
+                        save
+                );
                 if (save < this.getSaveDC()) {
                     console.log(target.name + " is knocked prone");
-                    target.isProne = true;
+                    target.statusConditions[StatusConditions.PRONE] = 1;
                 }
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
 
     wantsToTearApart(enemyList) {
         var target = this.determineTarget(enemyList);
-        return (this.AP >= 2 && target.isProne);
+        if (target === false) {
+            return false;
+        }
+        return this.AP >= 2 && target.statusConditions[StatusConditions.PRONE];
     }
     tearApart(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -148,7 +89,10 @@ class Wolf extends Character {
         // Cost
         this.AP -= 2;
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -159,13 +103,23 @@ class Wolf extends Character {
             target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
             // Bleed Attack Effect
             var save = target.rollPhysicalSave();
-            console.log(this.name + " tries to cause bleeding with DC of " + this.getSaveDC() + " against a save of " + save);
+            console.log(
+                this.name +
+                    " tries to cause bleeding with DC of " +
+                    this.getSaveDC() +
+                    " against a save of " +
+                    save
+            );
             if (save < this.getSaveDC()) {
-                console.log(target.name + " got bleeding (now " + target.bleeding + " bleeding stacks)");
-                target.bleeding++;
+                console.log(
+                    target.name +
+                        " got bleeding (now " +
+                        target.statusConditions[StatusConditions.BLEEDING] +
+                        " bleeding stacks)"
+                );
+                target.statusConditions[StatusConditions.BLEEDING]++;
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
@@ -173,7 +127,7 @@ class Wolf extends Character {
 
 // Bear from: https://www.youtube.com/watch?v=b66lW2Mw-ug&t=902s
 // Left out Swipe, because its more flavour then a significant difference
-class Bear extends Character {
+class Bear extends EnemyCharacter {
     // Methods
     takeTurn({ enemyList, allyList }) {
         // Basecall
@@ -181,11 +135,13 @@ class Bear extends Character {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
     }
 
     wantsToBiteOrClaw() {
-        return (this.AP >= 1);
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -196,7 +152,10 @@ class Bear extends Character {
         var powerAttackStacks = Math.floor(this.AP) - 1;
         this.AP = 0;
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -209,15 +168,14 @@ class Bear extends Character {
             if (Math.floor((attackCheck - target.getPD()) / 5) > 0) {
                 target.AP -= 1 / 5;
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
 }
 
 // Buchstabenmonster
-class Hunderthaender extends Character {
+class Hunderthaender extends EnemyCharacter {
     // Methods
     takeTurn({ enemyList, allyList }) {
         // Basecall
@@ -225,16 +183,28 @@ class Hunderthaender extends Character {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToChoke()) { this.choke(enemyList) };
-        if (this.wantsToChoke()) { this.choke(enemyList) };
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
-        if (this.wantsToChoke()) { this.choke(enemyList) };
-        if (this.wantsToChoke()) { this.choke(enemyList) };
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
+        if (this.wantsToChoke()) {
+            this.choke(enemyList);
+        }
+        if (this.wantsToChoke()) {
+            this.choke(enemyList);
+        }
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
+        if (this.wantsToChoke()) {
+            this.choke(enemyList);
+        }
+        if (this.wantsToChoke()) {
+            this.choke(enemyList);
+        }
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
     }
 
     wantsToBiteOrClaw() {
-        return (this.AP >= 1);
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -250,7 +220,10 @@ class Hunderthaender extends Character {
             triesToGrapple = true;
         }
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -262,19 +235,24 @@ class Hunderthaender extends Character {
             // Grappling Attack Enhancement
             if (triesToGrapple) {
                 var save = target.rollPhysicalSave();
-                console.log(this.name + " tries to grapple with DC of " + this.getSaveDC() + " against a save of " + save);
+                console.log(
+                    this.name +
+                        " tries to grapple with DC of " +
+                        this.getSaveDC() +
+                        " against a save of " +
+                        save
+                );
                 if (save < this.getSaveDC()) {
                     console.log(this.name + " is successfully grappling someone");
                     this.isGrappling = true;
                 }
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
     wantsToChoke() {
-        return (this.AP >= 1 && this.isGrappling);
+        return this.AP >= 1 && this.isGrappling;
     }
     choke(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -290,7 +268,10 @@ class Hunderthaender extends Character {
             triesToLick = true;
         }
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " chokes with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -302,16 +283,21 @@ class Hunderthaender extends Character {
             // Lick Attack Enhancement
             if (triesToLick) {
                 var save = target.rollMentalSave();
-                console.log(this.name + " tries to lick with DC of " + this.getSaveDC() + " against a save of " + save);
+                console.log(
+                    this.name +
+                        " tries to lick with DC of " +
+                        this.getSaveDC() +
+                        " against a save of " +
+                        save
+                );
                 if (save < this.getSaveDC()) {
                     console.log(this.name + " is successfully licked " + target.name);
-                    target.bleeding++;
-                    target.isImpaired = true;
-                    target.isDazed = true;
+                    target.statusConditions[StatusConditions.BLEEDING]++;
+                    target.statusConditions[StatusConditions.IMPAIRED] = 1;
+                    target.statusConditions[StatusConditions.DAZED] = 1;
                 }
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
@@ -319,15 +305,15 @@ class Hunderthaender extends Character {
     // Getter
     getPD() {
         //Representing the Disadvantage when grappling (Nimble and Annoying)
-        var PD = this.PD;
+        var returnPD = super.getPD();
         if (this.isGrappling) {
-            PD += 5;
+            returnPD += 5;
         }
-        return PD;
+        return returnPD;
     }
 }
 
-class BefallenerZombie extends Character {
+class BefallenerZombie extends EnemyCharacter {
     // Methods
     takeTurn({ enemyList, allyList }) {
         // Basecall
@@ -335,11 +321,13 @@ class BefallenerZombie extends Character {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
     }
 
     wantsToBiteOrClaw() {
-        return (this.AP >= 1);
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -350,7 +338,10 @@ class BefallenerZombie extends Character {
         var powerAttackStacks = Math.floor(this.AP) - 1;
         this.AP = 0;
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -361,13 +352,18 @@ class BefallenerZombie extends Character {
             target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
             //
             var save = target.rollMentalSave();
-            console.log(this.name + " tries to cause exposed with DC of " + this.getSaveDC() + " against a save of " + save);
+            console.log(
+                this.name +
+                    " tries to cause exposed with DC of " +
+                    this.getSaveDC() +
+                    " against a save of " +
+                    save
+            );
             if (save < this.getSaveDC()) {
                 console.log(target.name + " is now exposed");
-                target.isExposed = true;
+                target.statusConditions[StatusConditions.EXPOSED] = 1;
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
@@ -375,18 +371,37 @@ class BefallenerZombie extends Character {
     takeDamage({ damageAmount, damageType }) {
         super.takeDamage({ damageAmount, damageType });
         //
-        var damageTypesThatSpawnMaggots = [DamageTypes.BLUDGEONING, DamageTypes.PIERCING, DamageTypes.SLASHING];
+        var damageTypesThatSpawnMaggots = [
+            DamageTypes.BLUDGEONING,
+            DamageTypes.PIERCING,
+            DamageTypes.SLASHING
+        ];
         if (damageTypesThatSpawnMaggots.includes(damageType)) {
             console.log(this.name + " spawns a maggot, because of the damage taken");
             //
             var maggotBlueprint = {
                 class: Riesenmade,
-                constructorObject: { name: "Riesenmade " + additionalSpawnIndex, MIG: 1, AGI: 2, CHA: 1, INT: -2, Lvl: 1, AP: 4, SP: 0, MP: 0, baseHP: 4, physicalArmor: 0, mysticalArmor: 0, physicalSaveBonus: 1, mentalSaveBonus: 0, master: this }
+                constructorObject: {
+                    name: "Riesenmade " + additionalSpawnIndex,
+                    MIG: 1,
+                    AGI: 2,
+                    CHA: 1,
+                    INT: -2,
+                    Lvl: 1,
+                    AP: 4,
+                    SP: 0,
+                    MP: 0,
+                    baseHP: 4,
+                    precisionArmor: 0,
+                    areaArmor: 0,
+                    physicalSaveBonus: 1,
+                    mentalSaveBonus: 0,
+                    master: this
+                }
             };
             if (isThisAnEnemy(this)) {
                 addEnemy({ enemyBlueprint: maggotBlueprint });
-            }
-            else {
+            } else {
                 addPlayer({ playerBlueprint: maggotBlueprint });
             }
             additionalSpawnIndex++;
@@ -397,13 +412,15 @@ class BefallenerZombie extends Character {
         if (this.AP < 1 || this.getHP() <= 0) {
             return false;
         }
-        console.log(this.name + " protects maggot and halves " + damageAmount + " " + damageType + " damage");
+        console.log(
+            this.name + " protects maggot and halves " + damageAmount + " " + damageType + " damage"
+        );
         this.AP--;
         this.takeDamage({ damageAmount: damageAmount / 2, damageType: damageType });
         return true;
     }
 }
-class Riesenmade extends Character {
+class Riesenmade extends EnemyCharacter {
     // Methods
     takeTurn({ enemyList, allyList }) {
         // Basecall
@@ -411,11 +428,13 @@ class Riesenmade extends Character {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
     }
 
     wantsToBiteOrClaw() {
-        return (this.AP >= 1);
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -431,7 +450,10 @@ class Riesenmade extends Character {
             triesToFeast = true;
         }
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -443,21 +465,31 @@ class Riesenmade extends Character {
             // Feast Attack Enhancement
             if (triesToFeast) {
                 var save = target.rollPhysicalSave();
-                console.log(this.name + " tries to feast with DC of " + this.getSaveDC() + " against a save of " + save);
+                console.log(
+                    this.name +
+                        " tries to feast with DC of " +
+                        this.getSaveDC() +
+                        " against a save of " +
+                        save
+                );
                 if (save < this.getSaveDC()) {
                     console.log(this.name + " feasts for one HP");
                     this.HP++;
                 }
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
 
     takeDamage({ damageAmount, damageType }) {
         if (this.master != false) {
-            if (this.master.protectMaggot({ damageAmount: damageAmount, damageType: damageType })) {
+            if (
+                this.master.protectMaggot({
+                    damageAmount: damageAmount,
+                    damageType: damageType
+                })
+            ) {
                 damageAmount /= 2;
             }
         }
@@ -466,7 +498,7 @@ class Riesenmade extends Character {
     }
 }
 
-class Riesenhuhn extends Character {
+class Riesenhuhn extends EnemyCharacter {
     // Methods
     takeTurn({ enemyList, allyList }) {
         // Basecall
@@ -474,15 +506,25 @@ class Riesenhuhn extends Character {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToSwallow()) { this.swallow(enemyList) };
-        if (this.wantsToSwallow()) { this.swallow(enemyList) };
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
-        if (this.wantsToSwallow()) { this.swallow(enemyList) };
-        if (this.wantsToBiteOrClaw()) { this.biteOrClaw(enemyList) };
+        if (this.wantsToSwallow()) {
+            this.swallow(enemyList);
+        }
+        if (this.wantsToSwallow()) {
+            this.swallow(enemyList);
+        }
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
+        if (this.wantsToSwallow()) {
+            this.swallow(enemyList);
+        }
+        if (this.wantsToBiteOrClaw()) {
+            this.biteOrClaw(enemyList);
+        }
     }
 
     wantsToBiteOrClaw() {
-        return (this.AP >= 1);
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -498,7 +540,10 @@ class Riesenhuhn extends Character {
             triesToGrapple = true;
         }
         // roll for hit
-        var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
+        var attackCheck = this.rollAttackCheckAgainst({
+            target: target,
+            isMelee: true
+        });
         console.log(this.name + " attacks with " + attackCheck);
         if (attackCheck >= target.getPD()) {
             // heavy, brutal etc.
@@ -510,19 +555,24 @@ class Riesenhuhn extends Character {
             // Grappling Attack Enhancement
             if (triesToGrapple) {
                 var save = target.rollPhysicalSave();
-                console.log(this.name + " tries to \"grapple\" with DC of " + this.getSaveDC() + " against a save of " + save);
+                console.log(
+                    this.name +
+                        ' tries to "grapple" with DC of ' +
+                        this.getSaveDC() +
+                        " against a save of " +
+                        save
+                );
                 if (save < this.getSaveDC()) {
-                    console.log(this.name + " is successfully \"grappling\" someone");
+                    console.log(this.name + ' is successfully "grappling" someone');
                     this.isGrappling = true;
                 }
             }
-        }
-        else {
+        } else {
             console.log("Miss");
         }
     }
     wantsToSwallow() {
-        return (this.AP >= 2 && this.isGrappling);
+        return this.AP >= 2 && this.isGrappling;
     }
     swallow(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -533,10 +583,16 @@ class Riesenhuhn extends Character {
         this.AP -= 2;
         // Swallowing
         var save = target.rollPhysicalSave();
-        console.log(this.name + " tries to swallow with DC of " + this.getSaveDC() + " against a save of " + save);
+        console.log(
+            this.name +
+                " tries to swallow with DC of " +
+                this.getSaveDC() +
+                " against a save of " +
+                save
+        );
         if (save < this.getSaveDC()) {
             console.log(this.name + " is successfully swallowed " + target.name);
-            target.bleeding += 4;
+            target.statusConditions[StatusConditions.BLEEDING] += 4;
             //reset so it doesnt swallow multiple times
             this.isGrappling = false;
         }

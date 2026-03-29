@@ -1,6 +1,23 @@
 class Character {
     // Constructor function to initialize the properties of the class
-    constructor({ name, MIG, AGI, CHA, INT, Lvl, AP, SP, MP, baseHP, physicalArmor, mysticalArmor, physicalSaveBonus, mentalSaveBonus, master }) {
+    constructor({
+        name,
+        MIG,
+        AGI,
+        CHA,
+        INT,
+        Lvl,
+        AP,
+        SP,
+        MP,
+        baseHP,
+        levelUpHP,
+        precisionArmor,
+        areaArmor,
+        physicalSaveBonus,
+        mentalSaveBonus,
+        master
+    }) {
         // Properties (variables)
         this.name = name;
 
@@ -17,27 +34,25 @@ class Character {
         this.SP = SP;
         this.MP = MP;
 
-        this.HP = baseHP + this.MIG + this.Lvl;
-        this.physicalArmor = physicalArmor;
-        this.mysticalArmor = mysticalArmor;
+        this.HP = baseHP + this.MIG + (this.Lvl - 1) * levelUpHP;
+        this.precisionArmor = precisionArmor;
+        this.areaArmor = areaArmor;
 
-        this.PD = 8 + this.CM + this.AGI + this.physicalArmor;
-        this.MD = 8 + this.CM + this.CHA + this.INT + this.mysticalArmor;
+        this.PD = 8 + this.CM + this.AGI + this.INT + this.precisionArmor;
+        this.AD = 8 + this.CM + this.MIG + this.CHA + this.areaArmor;
 
         this.physicalSaveBonus = physicalSaveBonus;
         this.mentalSaveBonus = mentalSaveBonus;
 
         this.multiAttackPenalty = 0;
-        this.isProne = false;
-        this.isImpaired = false;
-        this.isDazed = false;
-        this.isExposed = false;
-        this.bleeding = 0;
+        this.statusConditions = getInitializedStatusConditionsList();
         this.isGrappling = false;
 
         this.master = master;
         this.slaves = [];
-        if (this.master != false) { this.master.slaves.push(this); }
+        if (this.master != false) {
+            this.master.slaves.push(this);
+        }
     }
 
     // Methods
@@ -55,11 +70,16 @@ class Character {
         console.log(this.name + " takes turn");
         this.countDown();
         //
-        if (this.wantsToStandUp()) { this.standUp() };
+        if (this.wantsToStandUp()) {
+            this.standUp();
+        }
     }
     countDown() {
-        if (this.bleeding > 0) {
-            this.takeDamage({ damageAmount: this.bleeding, damageType: DamageTypes.BLEED });
+        if (this.statusConditions[StatusConditions.BLEEDING] > 0) {
+            this.takeDamage({
+                damageAmount: this.statusConditions[StatusConditions.BLEEDING],
+                damageType: DamageTypes.BLEED
+            });
         }
     }
 
@@ -74,7 +94,16 @@ class Character {
         }
         //
         this.HP -= damageAmount;
-        console.log(this.name + " has taken " + damageAmount + " " + damageType + " damage (now " + this.getHP() + " HP)");
+        console.log(
+            this.name +
+                " has taken " +
+                damageAmount +
+                " " +
+                damageType +
+                " damage (now " +
+                this.getHP() +
+                " HP)"
+        );
         // reseting isGrappling, when character is removed from combat
         if (this.getHP() <= 0) {
             var enemyArray = getEnemyArrayFor(this);
@@ -94,34 +123,34 @@ class Character {
     }
 
     wantsToStandUp() {
-        return (this.isProne && this.AP > 0);
+        return this.statusConditions[StatusConditions.PRONE] && this.AP > 0;
     }
     standUp() {
         console.log(this.name + " stands up");
         this.AP--;
-        this.isProne = false;
+        this.statusConditions[StatusConditions.PRONE] = 0;
     }
 
     // Getter
     getPD() {
         var PD = this.PD;
-        if (this.isExposed) {
+        if (this.statusConditions[StatusConditions.EXPOSED]) {
             // -5 to simulate Advantage
             PD -= 5;
-            this.isExposed = false;
+            this.statusConditions[StatusConditions.EXPOSED] = 0;
         }
         //
         return PD;
     }
-    getMD() {
-        var MD = this.MD;
-        if (this.isExposed) {
+    getAD() {
+        var AD = this.AD;
+        if (this.statusConditions[StatusConditions.EXPOSED]) {
             // -5 to simulate Advantage
-            MD -= 5;
-            this.isExposed = false;
+            AD -= 5;
+            this.statusConditions[StatusConditions.EXPOSED] = 0;
         }
         //
-        return MD;
+        return AD;
     }
     getHP() {
         return this.HP;
@@ -133,21 +162,21 @@ class Character {
     // rolls
     rollAttackCheckAgainst({ target, isMelee }) {
         var advantage = 0;
-        if (target.isProne && isMelee) {
+        if (target.statusConditions[StatusConditions.PRONE] && isMelee) {
             advantage++;
         }
-        if (target.isProne && !isMelee) {
+        if (target.statusConditions[StatusConditions.PRONE] && !isMelee) {
             advantage--;
         }
-        if (this.isProne && isMelee) {
+        if (this.statusConditions[StatusConditions.PRONE] && isMelee) {
             advantage--;
         }
-        var numberThrown = this.rollFlatAttackCheck({ advantage: advantage })
+        var numberThrown = this.rollFlatAttackCheck({ advantage: advantage });
         //
         var attackCheck = numberThrown - this.multiAttackPenalty;
         //
         this.multiAttackPenalty += 5;
-        return attackCheck
+        return attackCheck;
     }
     rollFlatAttackCheck({ advantage }) {
         var numberRolled = rollDice({ dice: 20, advantage: advantage });
@@ -156,9 +185,9 @@ class Character {
     }
     rollPhysicalSave() {
         var advantage = 0;
-        if (this.isImpaired) {
+        if (this.statusConditions[StatusConditions.IMPAIRED]) {
             advantage--;
-            this.isImpaired = false;
+            this.statusConditions[StatusConditions.IMPAIRED] = 0;
         }
         //
         var numberRolled = rollDice({ dice: 20, advantage: advantage });
@@ -166,8 +195,7 @@ class Character {
         var saveModifier = 0;
         if (this.MIG > this.AGI) {
             saveModifier = this.MIG;
-        }
-        else {
+        } else {
             saveModifier = this.AGI;
         }
         console.log("Save modifier: " + saveModifier);
@@ -177,21 +205,178 @@ class Character {
     }
     rollMentalSave() {
         var advantage = 0;
-        if (this.isDazed) {
+        if (this.statusConditions[StatusConditions.DAZED]) {
             advantage--;
-            this.isDazed = false;
+            this.statusConditions[StatusConditions.DAZED] = 0;
         }
         //
         var numberRolled = rollDice({ dice: 20, advantage: advantage });
         var saveModifier = 0;
         if (this.CHA > this.INT) {
             saveModifier = this.CHA;
-        }
-        else {
+        } else {
             saveModifier = this.INT;
         }
         var save = numberRolled + saveModifier + this.mentalSaveBonus;
         return save;
+    }
+}
+
+class PlayerCharacter extends Character {
+    constructor({
+        name,
+        MIG,
+        AGI,
+        CHA,
+        INT,
+        Lvl,
+        SP,
+        MP,
+        baseHP,
+        levelUpHP,
+        precisionArmor,
+        areaArmor,
+        physicalSaveBonus,
+        mentalSaveBonus,
+        master
+    }) {
+        var AP = 4;
+        super({
+            name,
+            MIG,
+            AGI,
+            CHA,
+            INT,
+            Lvl,
+            AP,
+            SP,
+            MP,
+            baseHP,
+            levelUpHP,
+            precisionArmor,
+            areaArmor,
+            physicalSaveBonus,
+            mentalSaveBonus,
+            master
+        });
+    }
+}
+
+class MartialCharacter extends PlayerCharacter {
+    constructor({
+        name,
+        MIG,
+        AGI,
+        CHA,
+        INT,
+        Lvl,
+        levelUpSP,
+        baseHP,
+        levelUpHP,
+        precisionArmor,
+        areaArmor,
+        physicalSaveBonus,
+        mentalSaveBonus,
+        master
+    }) {
+        var SP = 1 + levelUpSP.slice(0, Lvl).reduce((a, b) => a + b, 0);
+        var MP = 0;
+        super({
+            name,
+            MIG,
+            AGI,
+            CHA,
+            INT,
+            Lvl,
+            SP,
+            MP,
+            baseHP,
+            levelUpHP,
+            precisionArmor,
+            areaArmor,
+            physicalSaveBonus,
+            mentalSaveBonus,
+            master
+        });
+    }
+}
+
+class SpellcasterCharacter extends PlayerCharacter {
+    constructor({
+        name,
+        MIG,
+        AGI,
+        CHA,
+        INT,
+        Lvl,
+        levelUpMP,
+        baseHP,
+        levelUpHP,
+        precisionArmor,
+        areaArmor,
+        physicalSaveBonus,
+        mentalSaveBonus,
+        master
+    }) {
+        var SP = 0;
+        var MP = 6 + levelUpMP.slice(0, Lvl).reduce((a, b) => a + b, 0);
+        super({
+            name,
+            MIG,
+            AGI,
+            CHA,
+            INT,
+            Lvl,
+            SP,
+            MP,
+            baseHP,
+            levelUpHP,
+            precisionArmor,
+            areaArmor,
+            physicalSaveBonus,
+            mentalSaveBonus,
+            master
+        });
+    }
+}
+
+class EnemyCharacter extends Character {
+    constructor({
+        name,
+        MIG,
+        AGI,
+        CHA,
+        INT,
+        Lvl,
+        AP,
+        SP,
+        MP,
+        baseHP,
+        precisionArmor,
+        areaArmor,
+        physicalSaveBonus,
+        mentalSaveBonus,
+        master
+    }) {
+        var levelUpHP = 0;
+        super({
+            name,
+            MIG,
+            AGI,
+            CHA,
+            INT,
+            Lvl,
+            AP,
+            SP,
+            MP,
+            baseHP,
+            levelUpHP,
+            precisionArmor,
+            areaArmor,
+            physicalSaveBonus,
+            mentalSaveBonus,
+            master
+        });
     }
 }
 

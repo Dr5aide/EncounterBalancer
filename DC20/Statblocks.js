@@ -1,28 +1,28 @@
 function initStatblocks() {
-    const buttonContainer = document.getElementById('StatblockButtonContainer');
+    const buttonContainer = document.getElementById("StatblockButtonContainer");
     var allCharacters = getAllCharacters();
     for (let i = 0; i < allCharacters.length; i++) {
         // Create a wrapper div for the label and button
-        const wrapperDiv = document.createElement('div');
-        wrapperDiv.className = 'mb-2 d-flex align-items-center';
+        const wrapperDiv = document.createElement("div");
+        wrapperDiv.className = "mb-2 d-flex align-items-center";
 
         // Create the label
-        const label = document.createElement('label');
-        label.className = 'mr-2';
+        const label = document.createElement("label");
+        label.className = "mr-2";
         label.textContent = removeDigitFromEnd(allCharacters[i].name);
         label.htmlFor = `button-${i}`;
-        label.style = "margin-left: 10px;"
+        label.style = "margin-left: 10px;";
 
         // Create the button
-        const button = document.createElement('button');
-        button.className = 'btn btn-primary';
+        const button = document.createElement("button");
+        button.className = "btn btn-primary";
         button.id = `button-${i}`;
         button.textContent = "📝";
-        button.setAttribute('data-bs-toggle', 'modal');
-        button.setAttribute('data-bs-target', '#StatblockModal');
+        button.setAttribute("data-bs-toggle", "modal");
+        button.setAttribute("data-bs-target", "#StatblockModal");
 
         // Add an event listener to call fillModal() and open the modal
-        button.addEventListener('click', function () {
+        button.addEventListener("click", function () {
             fillModal(i);
         });
 
@@ -36,23 +36,40 @@ function initStatblocks() {
 }
 
 function fillModal(index) {
-    const tableBody = document.getElementById('StatblockTable');
-    tableBody.innerHTML = ''; // Clear any existing rows
+    const tableBody = document.getElementById("StatblockTable");
+    tableBody.innerHTML = ""; // Clear any existing rows
 
     const character = getAllCharacters()[index]; // Assuming getAllCharacters() returns an array of character objects
 
     // Define an array of keys that you want to display in the table
-    const keysToDisplay = ['MIG', 'AGI', 'CHA', 'INT', 'prime', 'Lvl', 'CM', 'AP', 'SP', 'MP', 'HP', 'armor', 'PD', 'MD', 'physicalSaveBonus', 'mentalSaveBonus'];
+    const keysToDisplay = [
+        "MIG",
+        "AGI",
+        "CHA",
+        "INT",
+        "prime",
+        "Lvl",
+        "CM",
+        "AP",
+        "SP",
+        "MP",
+        "HP",
+        "armor",
+        "PD",
+        "AD",
+        "physicalSaveBonus",
+        "mentalSaveBonus"
+    ];
 
     // Iterate over the character properties and populate the table
-    keysToDisplay.forEach(key => {
+    keysToDisplay.forEach((key) => {
         if (character.hasOwnProperty(key)) {
-            const row = document.createElement('tr');
+            const row = document.createElement("tr");
 
-            const keyCell = document.createElement('td');
+            const keyCell = document.createElement("td");
             keyCell.textContent = key;
 
-            const valueCell = document.createElement('td');
+            const valueCell = document.createElement("td");
             valueCell.textContent = character[key];
 
             row.appendChild(keyCell);
@@ -61,7 +78,6 @@ function fillModal(index) {
             tableBody.appendChild(row);
         }
     });
-
 }
 
 function getAllCharacters() {

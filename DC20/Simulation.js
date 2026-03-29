@@ -16,25 +16,25 @@ var totalInitiativesWon = 0;
 
 function init() {
     // init radio buttons for enemy scenarios
-    var radioGroup = document.getElementById('radioGroupPlayerScenarios');
+    var radioGroup = document.getElementById("radioGroupPlayerScenarios");
     for (let i = 0; i < scenarios.length; i++) {
         // Create radio input
-        const radioInput = document.createElement('input');
-        radioInput.type = 'radio';
-        radioInput.className = 'form-check-input';
-        radioInput.name = 'dynamicRadioPlayers';
+        const radioInput = document.createElement("input");
+        radioInput.type = "radio";
+        radioInput.className = "form-check-input";
+        radioInput.name = "dynamicRadioPlayers";
         radioInput.id = `radio-${i}-Players`;
         radioInput.value = i;
 
         // Create label
-        const radioLabel = document.createElement('label');
-        radioLabel.className = 'form-check-label';
+        const radioLabel = document.createElement("label");
+        radioLabel.className = "form-check-label";
         radioLabel.htmlFor = radioInput.id;
         radioLabel.textContent = scenarios[i].name;
 
         // Create wrapper div
-        const radioWrapper = document.createElement('div');
-        radioWrapper.className = 'form-check';
+        const radioWrapper = document.createElement("div");
+        radioWrapper.className = "form-check";
         radioWrapper.appendChild(radioInput);
         radioWrapper.appendChild(radioLabel);
 
@@ -47,25 +47,25 @@ function init() {
         }
     }
     // init radio buttons for enemy scenarios
-    radioGroup = document.getElementById('radioGroupEnemyScenarios');
+    radioGroup = document.getElementById("radioGroupEnemyScenarios");
     for (let i = 0; i < scenarios.length; i++) {
         // Create radio input
-        const radioInput = document.createElement('input');
-        radioInput.type = 'radio';
-        radioInput.className = 'form-check-input';
-        radioInput.name = 'dynamicRadioEnemies';
+        const radioInput = document.createElement("input");
+        radioInput.type = "radio";
+        radioInput.className = "form-check-input";
+        radioInput.name = "dynamicRadioEnemies";
         radioInput.id = `radio-${i}-Enemies`;
         radioInput.value = i;
 
         // Create label
-        const radioLabel = document.createElement('label');
-        radioLabel.className = 'form-check-label';
+        const radioLabel = document.createElement("label");
+        radioLabel.className = "form-check-label";
         radioLabel.htmlFor = radioInput.id;
         radioLabel.textContent = scenarios[i].name;
 
         // Create wrapper div
-        const radioWrapper = document.createElement('div');
-        radioWrapper.className = 'form-check';
+        const radioWrapper = document.createElement("div");
+        radioWrapper.className = "form-check";
         radioWrapper.appendChild(radioInput);
         radioWrapper.appendChild(radioLabel);
 
@@ -91,15 +91,15 @@ function simulate() {
     //
     resetStatistics();
     for (let i = 0; i < numberOfFights; i++) {
-        startGroupFigth()
-        // 
+        startGroupFigth();
+        //
         noteStatistics();
         // Create a new row
-        const newRow = document.createElement('tr');
+        const newRow = document.createElement("tr");
         // Create two new cells for the row
-        const cell1 = document.createElement('td');
-        const cell2 = document.createElement('td');
-        const cell3 = document.createElement('td');
+        const cell1 = document.createElement("td");
+        const cell2 = document.createElement("td");
+        const cell3 = document.createElement("td");
         // Fill the cells with values
         cell1.innerHTML = getResult();
         cell2.textContent = playerTurnsTaken;
@@ -125,14 +125,11 @@ function resetStatistics() {
 function noteStatistics() {
     if (numberOfPlayersAlive() == character_playerSide.length) {
         totalEasyWins++;
-    }
-    else if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
+    } else if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
         totalNormalWins++;
-    }
-    else if (numberOfPlayersAlive() == 0) {
+    } else if (numberOfPlayersAlive() == 0) {
         totalTPKs++;
-    }
-    else {
+    } else {
         totalCloseWins++;
     }
     if (playersFirst) {
@@ -141,11 +138,22 @@ function noteStatistics() {
 }
 
 function displayStatistics() {
-    document.getElementById("EasyWinField").innerHTML = "Easy win: " + Math.round(totalEasyWins / numberOfFights * 100) + "%";
-    document.getElementById("NormalWinField").innerHTML = "<span style=\"color: green;\">Normal win: " + Math.round(totalNormalWins / numberOfFights * 100) + "%</span>";
-    document.getElementById("CloseWinField").innerHTML = "<span style=\"color: yellow;\">Close win: " + Math.round(totalCloseWins / numberOfFights * 100) + "%</span>";
-    document.getElementById("TPKField").innerHTML = "<span style=\"color: red;\">TPK: " + Math.round(totalTPKs / numberOfFights * 100) + "%</span>";
-    document.getElementById("InitiativeField").innerHTML = "Initiative: " + Math.round(totalInitiativesWon / numberOfFights * 100) + "%";
+    document.getElementById("EasyWinField").innerHTML =
+        "Easy win: " + Math.round((totalEasyWins / numberOfFights) * 100) + "%";
+    document.getElementById("NormalWinField").innerHTML =
+        '<span style="color: green;">Normal win: ' +
+        Math.round((totalNormalWins / numberOfFights) * 100) +
+        "%</span>";
+    document.getElementById("CloseWinField").innerHTML =
+        '<span style="color: yellow;">Close win: ' +
+        Math.round((totalCloseWins / numberOfFights) * 100) +
+        "%</span>";
+    document.getElementById("TPKField").innerHTML =
+        '<span style="color: red;">TPK: ' +
+        Math.round((totalTPKs / numberOfFights) * 100) +
+        "%</span>";
+    document.getElementById("InitiativeField").innerHTML =
+        "Initiative: " + Math.round((totalInitiativesWon / numberOfFights) * 100) + "%";
 }
 
 function startGroupFigth() {
@@ -168,7 +176,7 @@ function startGroupFigth() {
 function loadPlayerScenario() {
     character_playerSide = [];
     //
-    const radioGroup = document.getElementById('radioGroupPlayerScenarios');
+    const radioGroup = document.getElementById("radioGroupPlayerScenarios");
     // Get all radio inputs
     const radios = radioGroup.querySelectorAll('input[type="radio"]');
     // Default value if no radio button is selected
@@ -182,13 +190,13 @@ function loadPlayerScenario() {
     // Instatiate the Scenario
     for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
         var iPlayer = scenarios[selectedIndex].characters[i];
-        addPlayer({ playerBlueprint: iPlayer })
+        addPlayer({ playerBlueprint: iPlayer });
     }
 }
 function loadEnemyScenario() {
     character_enemySide = [];
     //
-    const radioGroup = document.getElementById('radioGroupEnemyScenarios');
+    const radioGroup = document.getElementById("radioGroupEnemyScenarios");
     // Get all radio inputs
     const radios = radioGroup.querySelectorAll('input[type="radio"]');
     // Default value if no radio button is selected
@@ -202,7 +210,7 @@ function loadEnemyScenario() {
     // Instatiate the Scenario
     for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
         var iEnemy = scenarios[selectedIndex].characters[i];
-        addEnemy({ enemyBlueprint: iEnemy })
+        addEnemy({ enemyBlueprint: iEnemy });
     }
 }
 
@@ -219,10 +227,10 @@ function addEnemy({ enemyBlueprint }) {
 
 function sumUpFigth() {
     if (charactersStillAlive(character_playerSide)) {
-        console.log("Players won.")
+        console.log("Players won.");
     }
     if (charactersStillAlive(character_enemySide)) {
-        console.log("Enemies won.")
+        console.log("Enemies won.");
     }
     console.log("Players still alive: " + numberOfPlayersAlive());
     console.log("Enemies still alive: " + numberOfEnemiesAlive());
@@ -234,26 +242,27 @@ function getResult() {
         return "All survived";
     }
     if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
-        return "<span style=\"color: green;\">" + numberOfPlayersAlive() + " survived</span>";
+        return '<span style="color: green;">' + numberOfPlayersAlive() + " survived</span>";
     }
     if (numberOfPlayersAlive() == 0) {
-        return "<span style=\"color: red;\">TPK</span>";
+        return '<span style="color: red;">TPK</span>';
     }
-    return "<span style=\"color: yellow;\">" + numberOfPlayersAlive() + " survived</span>";
+    return '<span style="color: yellow;">' + numberOfPlayersAlive() + " survived</span>";
 }
 function getInitiativeWon() {
     if (playersFirst) {
-        return "<span style=\"color: green;\"> true </span>";
-    }
-    else {
-        return "<span style=\"color: red;\"> false </span>";
+        return '<span style="color: green;"> true </span>';
+    } else {
+        return '<span style="color: red;"> false </span>';
     }
 }
 
 function fight(character_playerSide, character_enemySide) {
     // roll for initiative
     for (let i = 0; i < character_playerSide.length; i++) {
-        character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({ advantage: 0 });
+        character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({
+            advantage: 0
+        });
     }
     // order players
     character_playerSide_ordered = character_playerSide;
@@ -269,7 +278,7 @@ function fight(character_playerSide, character_enemySide) {
         // Determine which teams turn it is
         var playerTurn;
         if (playersTurnProgress == enemiesTurnProgress) {
-            playerTurn = playersFirst
+            playerTurn = playersFirst;
         }
         if (playersTurnProgress < enemiesTurnProgress) {
             playerTurn = true;
@@ -281,22 +290,32 @@ function fight(character_playerSide, character_enemySide) {
         if (playerTurn) {
             // Determine whose turn it is
             var playerIndex = Math.floor((playersTurnProgress % 1) * character_playerSide.length);
-            // take the turn 
-            character_playerSide_ordered[playerIndex].takeTurn({ enemyList: character_enemySide, allyList: character_playerSide });
+            // take the turn
+            character_playerSide_ordered[playerIndex].takeTurn({
+                enemyList: character_enemySide,
+                allyList: character_playerSide
+            });
             character_playerSide_ordered[playerIndex].resetAfterTurn();
             // progress the turn
             playersTurnProgress += turnPartPerPlayer;
-        }
-        else {
+        } else {
             // Determine whose turn it is
             var enemyIndex = Math.floor((enemiesTurnProgress % 1) * character_enemySide.length);
             // take the turn
-            character_enemySide[enemyIndex].takeTurn({ enemyList: character_playerSide, allyList: character_enemySide });
+            character_enemySide[enemyIndex].takeTurn({
+                enemyList: character_playerSide,
+                allyList: character_enemySide
+            });
             character_enemySide[enemyIndex].resetAfterTurn();
             // progress the turn
             enemiesTurnProgress += turnPartPerEnemy;
         }
-        if (!(charactersStillAlive(character_playerSide) && charactersStillAlive(character_enemySide))) {
+        if (
+            !(
+                charactersStillAlive(character_playerSide) &&
+                charactersStillAlive(character_enemySide)
+            )
+        ) {
             break;
         }
     }
