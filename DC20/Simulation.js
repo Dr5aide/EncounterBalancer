@@ -102,7 +102,7 @@ function simulate() {
         const cell3 = document.createElement("td");
         // Fill the cells with values
         cell1.innerHTML = getResult();
-        cell2.textContent = playerTurnsTaken;
+        cell2.textContent = parseFloat(playerTurnsTaken.toFixed(2));
         cell3.innerHTML = getInitiativeWon();
         // Append the cells to the new row
         newRow.appendChild(cell1);

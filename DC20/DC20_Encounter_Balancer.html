@@ -22,27 +22,52 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.9.2/umd/popper.min.js"
     integrity="sha512-2rNj2KJ+D8s1ceNasTIex6z4HWyOnEYLVC3FigGOmyQCZc2eBXKgOxQmo3oKLHyfcj53uz4QMsRCWNbLd32Q1g=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    @media (min-width: 800px) {
+      .settings-column {
+        margin-left: 15px;
+        margin-right: 15px;
+        flex: 0 0 auto;
+        max-width: 400px;
+      }
+      .table-column {
+        padding-right: 15px;
+        flex: 1 1 auto;
+      }
+    }
+    @media (max-width: 800px) {
+      .settings-column{
+        margin-left: 15px;
+        margin-right: 15px;
+        flex: 1 1 auto;
+      }
+      .table-column {
+        padding-right: 15px;
+        flex: 0 0 auto;
+      }
+    }
+  </style>
 </head>
 
-<body onload="init();
+<body style="margin-left: 15px;" onload="init();
 simulate();">
   <div class="d-flex justify-content-between p-3 bg-primary text-white">
-    <h2 class="mb-0">
+    <h2 class="mb-0" style="padding-right: 20px">
       DC20 Encounter Balancer
     </h2>
-    <div class="d-flex">
-      <div class="border bg-dark p-1 mr-2" style="width: 160px;" id="EasyWinField">Easy win:</div>
-      <div class="border bg-dark p-1 mr-2" style="width: 160px;" id="NormalWinField">Win:</div>
-      <div class="border bg-dark p-1 mr-2" style="width: 160px;" id="CloseWinField">Close win:</div>
-      <div class="border bg-dark p-1 mr-2" style="width: 160px;" id="TPKField">TPK:</div>
-      <div class="border bg-dark p-1" style="width: 160px;" id="InitiativeField">Initiative:</div>
+    <div class="row">
+      <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="EasyWinField">Easy win:</div>
+      <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="NormalWinField">Win:</div>
+      <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="CloseWinField">Close win:</div>
+      <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="TPKField">TPK:</div>
+      <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="InitiativeField">Initiative:</div>
     </div>
   </div>
-  <div class="row">
+  <div class="row" style="display: flex; flex-wrap: wrap;">
     <!-- left side -->
-    <div class="col-md-3 float-left">
+    <div class="settings-column float-left">
       <!-- Settings -->
-      <form class="text-white bg-secondary" style="height: 3518px" onSubmit="return false;">
+      <form class="text-white bg-secondary" style="height: 100%" onSubmit="return false;">
         <div style="margin-left: 15px; margin-right: 15px; margin-top: 0px; padding-bottom: 10px">
           <h3 class="text-white text-left" style="padding-top: 20px">
             Settings
@@ -71,8 +96,8 @@ simulate();">
               onclick="simulate()">Simulate</button>
           </div>
           <div class="clearfix" style="margin-bottom: 20px;"></div>
-          <div class="row" style="margin-left: -10px; width: 420px;">
-            <div class="col-md-6" style="width: 100px;">
+          <div class="row" style="margin-left: -10px; margin-right: -10px;">
+            <div class="col-md-6" style="word-wrap: break-word; overflow-wrap: break-word;">
               <div class="form-group">
                 <label class="form-label">Players</label>
                 <div id="radioGroupPlayerScenarios" class="form-group">
@@ -80,7 +105,7 @@ simulate();">
                 </div>
               </div>
             </div>
-            <div class="col-md-6 ml-auto">
+            <div class="col-md-6 ml-auto" style="word-wrap: break-word; overflow-wrap: break-word;">
               <div class="form-group">
                 <label class="form-label">Enemies</label>
                 <div id="radioGroupEnemyScenarios" class="form-group">
@@ -102,7 +127,7 @@ simulate();">
       </form>
     </div>
     <!-- right side -->
-    <div class="col-lg" style="margin-right: 10px;">
+    <div class="table-column" style="margin-right: 10px;">
       <!-- Table -->
       <div style="border: 2px; margin-top: 20px">
         <table class="table table-sm table-striped table-bordered text-white" id="craftingTreeTable">
