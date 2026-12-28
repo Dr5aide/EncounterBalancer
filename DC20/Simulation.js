@@ -13,6 +13,7 @@ var additionalSpawnIndex = 1;
 var totalEasyWins = 0;
 var totalNormalWins = 0;
 var totalCloseWins = 0;
+var totalAllKnockedOut = 0;
 var totalTPKs = 0;
 
 function init() {
@@ -136,18 +137,27 @@ function resetStatistics() {
     totalEasyWins = 0;
     totalNormalWins = 0;
     totalCloseWins = 0;
+    totalAllKnockedOut = 0;
     totalTPKs = 0;
 }
 
 function noteStatistics() {
-    if (numberOfPlayersAlive() == character_playerSide.length) {
-        totalEasyWins++;
-    } else if (numberOfPlayersAlive() > startingPlayers.length / closeWinThreshhold) {
-        totalNormalWins++;
-    } else if (numberOfPlayersAlive() == 0) {
-        totalTPKs++;
-    } else {
-        totalCloseWins++;
+    switch (getResultType()) {
+        case ResultTypes.EASY_WIN:
+            totalEasyWins++;
+            break;
+        case ResultTypes.NORMAL_WIN:
+            totalNormalWins++;
+            break;
+        case ResultTypes.CLOSE_WIN:
+            totalCloseWins++;
+            break;
+        case ResultTypes.ALL_KNOCKED_OUT:
+            totalAllKnockedOut++;
+            break;
+        case ResultTypes.TPK:
+            totalTPKs++;
+            break;
     }
 }
 
@@ -161,6 +171,10 @@ function displayStatistics() {
     document.getElementById("CloseWinField").innerHTML =
         '<span style="color: yellow;">Close win: ' +
         Math.round((totalCloseWins / numberOfFights) * 100) +
+        "%</span>";
+    document.getElementById("AllKnockedOutField").innerHTML =
+        '<span style="color: orange;">All KO: ' +
+        Math.round((totalAllKnockedOut / numberOfFights) * 100) +
         "%</span>";
     document.getElementById("TPKField").innerHTML =
         '<span style="color: red;">TPK: ' +
@@ -246,22 +260,49 @@ function sumUpFigth() {
     if (charactersStillAlive(character_enemySide)) {
         console.log("Enemies won.");
     }
+    console.log("Players knocked out: " + numberOfPlayersKnockedOut());
     console.log("Players still alive: " + numberOfPlayersAlive());
     console.log("Enemies still alive: " + numberOfEnemiesAlive());
     console.log("Turns until end: " + playerTurnsTaken);
 }
 
-function getResult() {
-    if (numberOfPlayersAlive() == character_playerSide.length) {
-        return "All survived";
-    }
-    if (numberOfPlayersAlive() > startingPlayers.length / closeWinThreshhold) {
-        return '<span style="color: green;">' + numberOfPlayersAlive() + " survived</span>";
-    }
+// Rates a fight by how many players were knocked out at any point, even if they recovered
+function getResultType() {
+    var knockedOut = numberOfPlayersKnockedOut();
     if (numberOfPlayersAlive() == 0) {
-        return '<span style="color: red;">TPK</span>';
+        return ResultTypes.TPK;
     }
-    return '<span style="color: yellow;">' + numberOfPlayersAlive() + " survived</span>";
+    if (knockedOut == startingPlayers.length) {
+        return ResultTypes.ALL_KNOCKED_OUT;
+    }
+    if (knockedOut == 0) {
+        return ResultTypes.EASY_WIN;
+    }
+    if (startingPlayers.length - knockedOut > startingPlayers.length / closeWinThreshhold) {
+        return ResultTypes.NORMAL_WIN;
+    }
+    return ResultTypes.CLOSE_WIN;
+}
+
+function getResult() {
+    switch (getResultType()) {
+        case ResultTypes.EASY_WIN:
+            return "None knocked out";
+        case ResultTypes.NORMAL_WIN:
+            return (
+                '<span style="color: green;">' + numberOfPlayersKnockedOut() + " knocked out</span>"
+            );
+        case ResultTypes.CLOSE_WIN:
+            return (
+                '<span style="color: yellow;">' +
+                numberOfPlayersKnockedOut() +
+                " knocked out</span>"
+            );
+        case ResultTypes.ALL_KNOCKED_OUT:
+            return '<span style="color: orange;">All knocked out</span>';
+        case ResultTypes.TPK:
+            return '<span style="color: red;">TPK</span>';
+    }
 }
 
 // Initiative (p. 148-151): There are as many Enemy Turns as PC Turns per Round and both sides
@@ -319,6 +360,9 @@ function charactersStillAlive(characterArray) {
 
 function numberOfPlayersAlive() {
     return numberOfCharactersStillAlive(character_playerSide);
+}
+function numberOfPlayersKnockedOut() {
+    return startingPlayers.filter((player) => player.wasKnockedOut).length;
 }
 function numberOfEnemiesAlive() {
     return numberOfCharactersStillAlive(character_enemySide);

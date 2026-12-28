@@ -56,6 +56,8 @@ class Character {
         // Spaces this character was pushed away and has to walk back before attacking
         this.pushedSpaces = 0;
 
+        // Whether this character dropped to 0 HP at any point of the fight, even if it recovered
+        this.wasKnockedOut = false;
         // Only PCs have Death's Door, everyone else dies at 0 HP (p. 35-36)
         this.hasDeathsDoor = false;
 
@@ -139,6 +141,7 @@ class Character {
                 " HP)"
         );
         if (wasStanding && this.getHP() <= 0) {
+            this.wasKnockedOut = true;
             this.releaseGrapplers();
             if (this.isOnDeathsDoor()) {
                 this.enterDeathsDoor();

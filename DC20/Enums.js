@@ -24,6 +24,14 @@ const StatusConditions = Object.freeze({
     UNCONSCIOUS: "unconscious"
 });
 
+const ResultTypes = Object.freeze({
+    EASY_WIN: "easy win",
+    NORMAL_WIN: "normal win",
+    CLOSE_WIN: "close win",
+    ALL_KNOCKED_OUT: "all knocked out",
+    TPK: "TPK"
+});
+
 function getInitializedStatusConditionsList() {
     const conditions = {};
     for (let condition in StatusConditions) {
