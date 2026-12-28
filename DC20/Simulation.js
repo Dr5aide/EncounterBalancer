@@ -4,8 +4,13 @@ var startingPlayers = [];
 var character_enemySide = [];
 var playerTurnsTaken = 0;
 var numberOfFights = 100;
-var surprisedPlayers = 0;
-var surprisedEnemies = 0;
+// Selected in the settings, either one of the AmbushTypes or randomAmbush
+var ambushSetting = AmbushTypes.NONE;
+const randomAmbush = "random";
+// Ambush of the current fight and its outcome
+var ambush = AmbushTypes.NONE;
+var numberOfDefenders = 0;
+var numberOfSurprised = 0;
 const maxRounds = 100;
 const closeWinThreshhold = 3; // a third
 var additionalSpawnIndex = 1;
@@ -86,16 +91,7 @@ function init() {
 function simulate() {
     numberOfFights = readNumberInput({ id: "NumberOfFights", min: 1, fallback: numberOfFights });
     //numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
-    surprisedPlayers = readNumberInput({
-        id: "SurprisedPlayers",
-        min: 0,
-        fallback: surprisedPlayers
-    });
-    surprisedEnemies = readNumberInput({
-        id: "SurprisedEnemies",
-        min: 0,
-        fallback: surprisedEnemies
-    });
+    ambushSetting = document.getElementById("Ambush").value;
     //
     var tableBody = document.getElementById("tableContent");
     tableBody.innerHTML = "";
@@ -110,12 +106,15 @@ function simulate() {
         // Create the cells for the row
         const cell1 = document.createElement("td");
         const cell2 = document.createElement("td");
+        const cell3 = document.createElement("td");
         // Fill the cells with values
         cell1.innerHTML = getResult();
         cell2.textContent = parseFloat(playerTurnsTaken.toFixed(2));
+        cell3.innerHTML = getSurprisedResult();
         // Append the cells to the new row
         newRow.appendChild(cell1);
         newRow.appendChild(cell2);
+        newRow.appendChild(cell3);
         // Append the new row to the table body
         tableBody.appendChild(newRow);
     }
@@ -185,6 +184,7 @@ function displayStatistics() {
 function startGroupFigth() {
     // reset variables
     additionalSpawnIndex = 1;
+    ambush = pickAmbush();
     // playerSide
     loadPlayerScenario();
     // enemySide
@@ -305,14 +305,64 @@ function getResult() {
     }
 }
 
+// "Random" picks one of the three variants with equal chance for each fight
+function pickAmbush() {
+    if (ambushSetting != randomAmbush) {
+        return ambushSetting;
+    }
+    var variants = Object.values(AmbushTypes);
+    return variants[rollDice({ dice: variants.length, advantage: 0 }) - 1];
+}
+
+// Surprised players are bad for the party (red), surprised enemies are good (green)
+function getSurprisedResult() {
+    if (ambush == AmbushTypes.NONE) {
+        return "No ambush";
+    }
+    if (numberOfSurprised == 0) {
+        return "None";
+    }
+    var color = ambush == AmbushTypes.ENEMIES ? "red" : "green";
+    var text = ambush == AmbushTypes.ENEMIES ? "Players" : "Enemies";
+    // Only possible when the defenders differ in Passive Awareness or Surprised Immunity
+    if (numberOfSurprised < numberOfDefenders) {
+        text = numberOfSurprised + " of " + numberOfDefenders + " " + text;
+    }
+    return '<span style="color: ' + color + ';">' + text + "</span>";
+}
+
+// Surprise (p. 148): Creatures that are unaware of the impending fight are Surprised.
+// Every ambusher makes a Stealth Check against the Passive Awareness of each defender. Noticing a
+// single ambusher is enough to be aware of the fight, so only the lowest Check matters.
+function rollAmbush({ ambushers, defenders }) {
+    var lowestStealth = Math.min(...ambushers.map((ambusher) => ambusher.rollStealth()));
+    defenders.forEach((defender) => {
+        if (!defender.hasSurprisedImmunity && lowestStealth >= defender.getPassiveAwareness()) {
+            console.log(defender.name + " is surprised");
+            defender.becomeSurprised();
+        } else {
+            console.log(defender.name + " notices the ambush");
+        }
+    });
+    numberOfDefenders = defenders.length;
+    numberOfSurprised = defenders.filter(
+        (defender) => defender.statusConditions[StatusConditions.SURPRISED]
+    ).length;
+}
+
 // Initiative (p. 148-151): There are as many Enemy Turns as PC Turns per Round and both sides
 // alternate. The players go first, unless at least half of them are Surprised.
 function fight(character_playerSide, character_enemySide) {
     startingPlayers = [...character_playerSide];
-    startingPlayers.slice(0, surprisedPlayers).forEach((player) => player.becomeSurprised());
-    character_enemySide.slice(0, surprisedEnemies).forEach((enemy) => enemy.becomeSurprised());
-    var playersFirst =
-        Math.min(surprisedPlayers, startingPlayers.length) < startingPlayers.length / 2;
+    if (ambush == AmbushTypes.ENEMIES) {
+        rollAmbush({ ambushers: character_enemySide, defenders: startingPlayers });
+    } else if (ambush == AmbushTypes.PLAYERS) {
+        rollAmbush({ ambushers: startingPlayers, defenders: character_enemySide });
+    }
+    var numberOfSurprisedPlayers = startingPlayers.filter(
+        (player) => player.statusConditions[StatusConditions.SURPRISED]
+    ).length;
+    var playersFirst = numberOfSurprisedPlayers < startingPlayers.length / 2;
     // Distribute the enemies over the Enemy Turns. With fewer enemies than players some stay empty.
     // Characters spawned mid-fight take their turn through their master, so they aren't included.
     var turnsPerRound = startingPlayers.length;

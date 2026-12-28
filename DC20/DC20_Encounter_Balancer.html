@@ -85,14 +85,13 @@ simulate();">
           </div>
           -->
           <div class="form-group" style="margin-bottom: 12px">
-            <label for="SurprisedPlayers" title="The players go first, unless at least half of them are surprised">Surprised Players</label>
-            <input type="number" class="form-control" id="SurprisedPlayers" value="0" step="1" min="0"
-              onfocusout="validity.valid||(value='');">
-          </div>
-          <div class="form-group" style="margin-bottom: 12px">
-            <label for="SurprisedEnemies" title="Surprised characters have 2 AP less until the end of their first turn">Surprised Enemies</label>
-            <input type="number" class="form-control" id="SurprisedEnemies" value="0" step="1" min="0"
-              onfocusout="validity.valid||(value='');">
+            <label for="Ambush" title="Every ambusher rolls Stealth against the Passive Awareness of each defender. Defenders who notice nobody are Surprised: 2 AP less until the end of their first turn.">Ambush</label>
+            <select class="form-control" id="Ambush">
+              <option value="none" selected>No ambush</option>
+              <option value="enemies">Enemies ambush</option>
+              <option value="players">Players ambush</option>
+              <option value="random">Random</option>
+            </select>
           </div>
           <div class="form-group" style="margin-bottom: 12px">
             <button type="button" class="float-left btn btn-primary" data-bs-toggle="modal"
@@ -140,6 +139,7 @@ simulate();">
             <tr>
               <th>Result</th>
               <th>Number of Turns</th>
+              <th title="Who was surprised by the ambush at the start of the fight">Surprised</th>
             </tr>
           </thead>
           <tbody id="tableContent" class="table-group-divider"></tbody>

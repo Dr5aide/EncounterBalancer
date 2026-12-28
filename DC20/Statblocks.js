@@ -41,6 +41,8 @@ function fillModal(index) {
 
     const character = getAllCharacters()[index]; // Assuming getAllCharacters() returns an array of character objects
     character["Save DC"] = character.getSaveDC();
+    character["Stealth"] = character.getStealthModifier();
+    character["Passive Awareness"] = character.getPassiveAwareness();
     Object.values(Attributes).forEach((attribute) => {
         character[attribute + " Save"] = character.getSaveModifier(attribute);
     });
@@ -67,7 +69,9 @@ function fillModal(index) {
         "MIG Save",
         "AGI Save",
         "CHA Save",
-        "INT Save"
+        "INT Save",
+        "Stealth",
+        "Passive Awareness"
     ];
 
     // Iterate over the character properties and populate the table

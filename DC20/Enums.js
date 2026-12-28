@@ -24,6 +24,12 @@ const StatusConditions = Object.freeze({
     UNCONSCIOUS: "unconscious"
 });
 
+// Which side tries to surprise the other one at the start of a fight
+const AmbushTypes = Object.freeze({
+    NONE: "none",
+    ENEMIES: "enemies",
+    PLAYERS: "players"
+});
 const ResultTypes = Object.freeze({
     EASY_WIN: "easy win",
     NORMAL_WIN: "normal win",

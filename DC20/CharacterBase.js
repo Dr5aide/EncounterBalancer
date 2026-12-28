@@ -15,6 +15,9 @@ class Character {
         precisionArmor,
         areaArmor,
         saveBonuses = {},
+        stealthBonus = 0,
+        awarenessBonus = 0,
+        hasSurprisedImmunity = false,
         master
     }) {
         // Properties (variables)
@@ -46,6 +49,10 @@ class Character {
 
         // Bonuses bought with Save Points (p. 28), e.g. { MIG: 1, AGI: 2 }
         this.saveBonuses = saveBonuses;
+        // Bonuses from Skill Mastery (+2 per level), added on top of the attribute
+        this.stealthBonus = stealthBonus;
+        this.awarenessBonus = awarenessBonus;
+        this.hasSurprisedImmunity = hasSurprisedImmunity;
 
         // Attack Checks made this turn, for the Multiple Check Penalty (p. 31)
         this.attackChecksThisTurn = 0;
@@ -263,6 +270,13 @@ class Character {
     getSaveModifier(attribute) {
         return this[attribute] + this.CM + (this.saveBonuses[attribute] || 0);
     }
+    getStealthModifier() {
+        return this.AGI + this.stealthBonus;
+    }
+    // Passive Skills are 10 + all bonuses (p. 27)
+    getPassiveAwareness() {
+        return 10 + this.prime + this.awarenessBonus;
+    }
     // Advantage (or Disadvantage when negative) that attackers have because of a Feature
     getAdvantageForAttackers() {
         return 0;
@@ -273,6 +287,9 @@ class Character {
     }
 
     // rolls
+    rollStealth() {
+        return rollDice({ dice: 20, advantage: 0 }) + this.getStealthModifier();
+    }
     // Makes an Attack against PD and deals damage on a Hit.
     // Returns whether it hit and whether it was at least a Heavy Hit.
     attack({ target, isMelee, damage, damageType, verb = "attacks" }) {

@@ -126,6 +126,8 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
+                    stealthBonus: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             },
@@ -144,6 +146,8 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
+                    stealthBonus: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             },
@@ -162,6 +166,8 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
+                    stealthBonus: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             },
@@ -180,6 +186,8 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
+                    stealthBonus: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             }
@@ -203,6 +211,7 @@ const scenarios = [
                     baseHP: 17,
                     precisionArmor: 3,
                     areaArmor: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             },
@@ -221,6 +230,7 @@ const scenarios = [
                     baseHP: 17,
                     precisionArmor: 3,
                     areaArmor: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             },
@@ -239,6 +249,7 @@ const scenarios = [
                     baseHP: 17,
                     precisionArmor: 3,
                     areaArmor: 2,
+                    awarenessBonus: 2,
                     master: false
                 }
             }
