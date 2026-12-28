@@ -95,9 +95,11 @@ class Barbarian extends MartialCharacter {
         // roll for hit
         var attackCheck = this.rollAttackCheckAgainst({ target: target, isMelee: true });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            powerAttackStacks += Math.floor((attackCheck - target.getPD()) / 5);
+            powerAttackStacks += Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 2 + powerAttackStacks;
             var damageType = DamageTypes.SLASHING;

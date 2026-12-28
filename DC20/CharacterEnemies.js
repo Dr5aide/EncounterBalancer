@@ -47,9 +47,11 @@ class Wolf extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            var powerAttackStacks = Math.floor((attackCheck - target.getPD()) / 5);
+            var powerAttackStacks = Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 1 + powerAttackStacks;
             var damageType = DamageTypes.SLASHING;
@@ -94,9 +96,11 @@ class Wolf extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            var powerAttackStacks = Math.floor((attackCheck - target.getPD()) / 5);
+            var powerAttackStacks = Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 2 + powerAttackStacks;
             var damageType = DamageTypes.PIERCING;
@@ -157,15 +161,17 @@ class Bear extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            powerAttackStacks += Math.floor((attackCheck - target.getPD()) / 5);
+            powerAttackStacks += Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 2 + powerAttackStacks;
             var damageType = DamageTypes.SLASHING;
             target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
             //Maul effect
-            if (Math.floor((attackCheck - target.getPD()) / 5) > 0) {
+            if (Math.floor((attackCheck - targetPD) / 5) > 0) {
                 target.AP -= 1 / 5;
             }
         } else {
@@ -225,15 +231,17 @@ class Hunderthaender extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            var powerAttackStacks = Math.floor((attackCheck - target.getPD()) / 5);
+            var powerAttackStacks = Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 2 + powerAttackStacks;
             var damageType = DamageTypes.SLASHING;
             target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
             // Grappling Attack Enhancement
-            if (triesToGrapple) {
+            if (triesToGrapple && target.getHP() > 0) {
                 var save = target.rollPhysicalSave();
                 console.log(
                     this.name +
@@ -273,9 +281,11 @@ class Hunderthaender extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " chokes with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            var powerAttackStacks = Math.floor((attackCheck - target.getPD()) / 5);
+            var powerAttackStacks = Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 3 + powerAttackStacks;
             var damageType = DamageTypes.BLUDGEONING;
@@ -343,9 +353,11 @@ class BefallenerZombie extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            powerAttackStacks += Math.floor((attackCheck - target.getPD()) / 5);
+            powerAttackStacks += Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 2 + powerAttackStacks;
             var damageType = DamageTypes.SLASHING;
@@ -455,9 +467,11 @@ class Riesenmade extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            var powerAttackStacks = Math.floor((attackCheck - target.getPD()) / 5);
+            var powerAttackStacks = Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 1 + powerAttackStacks;
             var damageType = DamageTypes.PIERCING;
@@ -545,15 +559,17 @@ class Riesenhuhn extends EnemyCharacter {
             isMelee: true
         });
         console.log(this.name + " attacks with " + attackCheck);
-        if (attackCheck >= target.getPD()) {
+        // read PD only once per attack, because getPD() consumes EXPOSED
+        var targetPD = target.getPD();
+        if (attackCheck >= targetPD) {
             // heavy, brutal etc.
-            var powerAttackStacks = Math.floor((attackCheck - target.getPD()) / 5);
+            var powerAttackStacks = Math.floor((attackCheck - targetPD) / 5);
             //deal damage
             var damageAmount = 4 + powerAttackStacks;
             var damageType = DamageTypes.BLUDGEONING;
             target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
             // Grappling Attack Enhancement
-            if (triesToGrapple) {
+            if (triesToGrapple && target.getHP() > 0) {
                 var save = target.rollPhysicalSave();
                 console.log(
                     this.name +

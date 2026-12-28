@@ -82,9 +82,9 @@ function init() {
 }
 
 function simulate() {
-    numberOfFights = parseInt(document.getElementById("NumberOfFights").value);
+    numberOfFights = readNumberInput({ id: "NumberOfFights", min: 1, fallback: numberOfFights });
     //numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
-    iniativeDC = parseInt(document.getElementById("IniativeDC").value);
+    iniativeDC = readNumberInput({ id: "IniativeDC", min: 0, fallback: iniativeDC });
     //
     var tableBody = document.getElementById("tableContent");
     tableBody.innerHTML = "";
@@ -112,6 +112,17 @@ function simulate() {
         tableBody.appendChild(newRow);
     }
     displayStatistics();
+}
+
+// Reads a number input. Empty or invalid input is replaced with the last valid value.
+function readNumberInput({ id, min, fallback }) {
+    const input = document.getElementById(id);
+    var value = parseInt(input.value);
+    if (isNaN(value) || value < min) {
+        value = fallback;
+        input.value = fallback;
+    }
+    return value;
 }
 
 function resetStatistics() {
@@ -264,18 +275,22 @@ function fight(character_playerSide, character_enemySide) {
             advantage: 0
         });
     }
-    // order players
-    character_playerSide_ordered = character_playerSide;
+    // order players (as a copy, so the targeting order of the scenario stays untouched)
+    character_playerSide_ordered = [...character_playerSide];
     bubbleSortDescending(character_playerSide_ordered, "initiativeRoll");
     // player or enemies first?
     playersFirst = character_playerSide_ordered[0].initiativeRoll > iniativeDC;
     // takeTurns
-    var turnPartPerPlayer = 1 / character_playerSide.length;
-    var turnPartPerEnemy = 1 / character_enemySide.length;
-    var playersTurnProgress = 0;
-    var enemiesTurnProgress = 0;
-    for (let i = 0; playersTurnProgress < 100; i++) {
-        // Determine which teams turn it is
+    // Turns are counted in whole numbers to avoid rounding errors.
+    // Characters spawned mid-fight take their turn through their master, so they aren't counted here.
+    const playerCount = character_playerSide.length;
+    const enemyCount = character_enemySide.length;
+    var playerTurnCount = 0;
+    var enemyTurnCount = 0;
+    while (playerTurnCount < 100 * playerCount) {
+        // Determine which teams turn it is (compares the rounds completed by each side)
+        var playersTurnProgress = playerTurnCount * enemyCount;
+        var enemiesTurnProgress = enemyTurnCount * playerCount;
         var playerTurn;
         if (playersTurnProgress == enemiesTurnProgress) {
             playerTurn = playersFirst;
@@ -289,7 +304,7 @@ function fight(character_playerSide, character_enemySide) {
         // let the character take a turn
         if (playerTurn) {
             // Determine whose turn it is
-            var playerIndex = Math.floor((playersTurnProgress % 1) * character_playerSide.length);
+            var playerIndex = playerTurnCount % playerCount;
             // take the turn
             character_playerSide_ordered[playerIndex].takeTurn({
                 enemyList: character_enemySide,
@@ -297,10 +312,10 @@ function fight(character_playerSide, character_enemySide) {
             });
             character_playerSide_ordered[playerIndex].resetAfterTurn();
             // progress the turn
-            playersTurnProgress += turnPartPerPlayer;
+            playerTurnCount++;
         } else {
             // Determine whose turn it is
-            var enemyIndex = Math.floor((enemiesTurnProgress % 1) * character_enemySide.length);
+            var enemyIndex = enemyTurnCount % enemyCount;
             // take the turn
             character_enemySide[enemyIndex].takeTurn({
                 enemyList: character_playerSide,
@@ -308,7 +323,7 @@ function fight(character_playerSide, character_enemySide) {
             });
             character_enemySide[enemyIndex].resetAfterTurn();
             // progress the turn
-            enemiesTurnProgress += turnPartPerEnemy;
+            enemyTurnCount++;
         }
         if (
             !(
@@ -319,7 +334,7 @@ function fight(character_playerSide, character_enemySide) {
             break;
         }
     }
-    playerTurnsTaken = playersTurnProgress;
+    playerTurnsTaken = playerTurnCount / playerCount;
 }
 
 function charactersStillAlive(characterArray) {

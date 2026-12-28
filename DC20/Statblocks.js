@@ -36,7 +36,7 @@ function initStatblocks() {
 }
 
 function fillModal(index) {
-    const tableBody = document.getElementById("StatblockTable");
+    const tableBody = document.getElementById("StatblockTableBody");
     tableBody.innerHTML = ""; // Clear any existing rows
 
     const character = getAllCharacters()[index]; // Assuming getAllCharacters() returns an array of character objects
@@ -54,7 +54,8 @@ function fillModal(index) {
         "SP",
         "MP",
         "HP",
-        "armor",
+        "precisionArmor",
+        "areaArmor",
         "PD",
         "AD",
         "physicalSaveBonus",

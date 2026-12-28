@@ -31,6 +31,7 @@ class Character {
         this.CM = Math.ceil(Lvl / 2);
 
         this.AP = AP;
+        this.maxAP = AP;
         this.SP = SP;
         this.MP = MP;
 
@@ -69,6 +70,10 @@ class Character {
         //
         console.log(this.name + " takes turn");
         this.countDown();
+        // return when defeated by an ongoing effect (e.g. bleeding)
+        if (this.getHP() <= 0) {
+            return false;
+        }
         //
         if (this.wantsToStandUp()) {
             this.standUp();
@@ -84,7 +89,7 @@ class Character {
     }
 
     resetAfterTurn() {
-        this.AP = 4;
+        this.AP = this.maxAP;
         this.multiAttackPenalty = 0;
     }
 
@@ -399,7 +404,7 @@ function rollDice({ dice, advantage }) {
     // with disadvantage
     if (advantage < 0) {
         var numberSRolled = [];
-        for (let i = 0; i > advantage - 1; i--) {
+        for (let i = 0; i < Math.abs(advantage) + 1; i++) {
             var randomNumber = Math.random();
             numberSRolled[i] = Math.ceil(randomNumber * dice);
         }
