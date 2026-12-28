@@ -30,10 +30,10 @@ class Wolf extends EnemyCharacter {
     }
 
     wantsToBiteOrClaw() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -47,7 +47,7 @@ class Wolf extends EnemyCharacter {
         }
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 1,
             damageType: DamageTypes.SLASHING
         });
@@ -66,11 +66,7 @@ class Wolf extends EnemyCharacter {
         if (target === false) {
             return false;
         }
-        return (
-            this.AP >= 2 &&
-            this.pushedSpaces == 0 &&
-            target.statusConditions[StatusConditions.PRONE]
-        );
+        return this.AP >= 2 && target.statusConditions[StatusConditions.PRONE];
     }
     tearApart(enemyList) {
         var target = this.determineTarget(enemyList);
@@ -81,7 +77,7 @@ class Wolf extends EnemyCharacter {
         this.AP -= 2;
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 2,
             damageType: DamageTypes.PIERCING
         });
@@ -116,10 +112,10 @@ class Bear extends EnemyCharacter {
     }
 
     wantsToBiteOrClaw() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -128,19 +124,20 @@ class Bear extends EnemyCharacter {
         this.AP = 0;
         var result = this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 2 + bonusDamage,
             damageType: DamageTypes.SLASHING
         });
-        // Maul: only on Heavy Hits. Pushes 1 Space, +1 when the Save fails by 5
+        // Maul: only on Heavy Hits. Pushes 1 line instead of 1 to 2 Spaces
         if (result.isHeavy) {
-            var failedBy = this.forceSave({
-                target,
-                attributes: [Attributes.MIGHT],
-                effect: "maul"
-            });
-            if (failedBy > 0) {
-                target.push(failedBy >= 5 ? 2 : 1);
+            if (
+                this.forceSave({
+                    target,
+                    attributes: [Attributes.MIGHT],
+                    effect: "maul"
+                }) > 0
+            ) {
+                target.push();
             }
         }
     }
@@ -176,10 +173,10 @@ class Hunderthaender extends EnemyCharacter {
     }
 
     wantsToBiteOrClaw() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -193,7 +190,7 @@ class Hunderthaender extends EnemyCharacter {
         }
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 2,
             damageType: DamageTypes.SLASHING
         });
@@ -222,7 +219,7 @@ class Hunderthaender extends EnemyCharacter {
         }
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 3,
             damageType: DamageTypes.BLUDGEONING,
             verb: "chokes"
@@ -260,10 +257,10 @@ class BefallenerZombie extends EnemyCharacter {
     }
 
     wantsToBiteOrClaw() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -272,7 +269,7 @@ class BefallenerZombie extends EnemyCharacter {
         this.AP = 0;
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 2 + bonusDamage,
             damageType: DamageTypes.SLASHING
         });
@@ -327,9 +324,9 @@ class BefallenerZombie extends EnemyCharacter {
         }
     }
 
-    // Shares the damage with the maggot. Shared damage is rounded up for both (p. 39)
-    protectMaggot({ damageAmount, damageType }) {
-        if (this.AP < 1 || this.isDead()) {
+    // Shares the damage with a maggot in the same line. Shared damage is rounded up for both (p. 39)
+    protectMaggot({ maggot, damageAmount, damageType }) {
+        if (this.AP < 1 || this.isDead() || this.getDistanceTo(maggot) > 0) {
             return false;
         }
         console.log(
@@ -354,10 +351,10 @@ class Riesenmade extends EnemyCharacter {
     }
 
     wantsToBiteOrClaw() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -371,7 +368,7 @@ class Riesenmade extends EnemyCharacter {
         }
         var result = this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 1,
             damageType: DamageTypes.PIERCING
         });
@@ -390,6 +387,7 @@ class Riesenmade extends EnemyCharacter {
         if (this.master != false && !this.isDead()) {
             if (
                 this.master.protectMaggot({
+                    maggot: this,
                     damageAmount: damageAmount,
                     damageType: damageType
                 })
@@ -428,10 +426,10 @@ class Riesenhuhn extends EnemyCharacter {
     }
 
     wantsToBiteOrClaw() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     biteOrClaw(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -445,7 +443,7 @@ class Riesenhuhn extends EnemyCharacter {
         }
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 4,
             damageType: DamageTypes.BLUDGEONING
         });

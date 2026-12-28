@@ -8,8 +8,7 @@ class Berserker extends MartialCharacter {
         var levelUpSP = [2, 0, 1, 0, 1, 0, 1, 0, 1, 1];
         super({ ...stats, levelUpHP, levelUpSP });
         this.rageCounter = 0;
-        // Charge: moves up to half its Speed (6) for free before a melee attack
-        this.chargeSpaces = 3;
+        this.hasCharged = false;
     }
     // Methods
     takeTurn({ enemyList, allyList }) {
@@ -18,7 +17,7 @@ class Berserker extends MartialCharacter {
             return;
         }
         // Order in which this character tries to act
-        if (this.wantsToRage()) {
+        if (this.wantsToRage(enemyList)) {
             this.rage();
         }
         if (this.wantsToBigBonk()) {
@@ -31,6 +30,10 @@ class Berserker extends MartialCharacter {
         if (this.statusConditions[StatusConditions.UNCONSCIOUS]) {
             this.rageCounter = 0;
         }
+    }
+    resetAfterTurn() {
+        super.resetAfterTurn();
+        this.hasCharged = false;
     }
     isRaging() {
         return this.rageCounter > 0;
@@ -45,17 +48,24 @@ class Berserker extends MartialCharacter {
         super.takeDamage({ damageAmount, damageType });
     }
 
-    returnToMelee() {
-        if (this.pushedSpaces <= this.chargeSpaces) {
-            this.pushedSpaces = 0;
+    // Charge: moves the last line before an attack for free, once per turn.
+    // The rules only allow half of its Speed, which is a bit less than a line.
+    payForMovingForward(linesToMove) {
+        if (linesToMove == 1 && !this.hasCharged) {
+            this.hasCharged = true;
             return;
         }
-        super.returnToMelee();
+        super.payForMovingForward(linesToMove);
     }
 
     // Only rages when there is AP left to attack afterwards
-    wantsToRage() {
-        return !this.isRaging() && this.AP >= 2 && this.SP >= 1;
+    wantsToRage(enemyList) {
+        return (
+            !this.isRaging() &&
+            this.AP >= 2 &&
+            this.SP >= 1 &&
+            this.determineTarget(enemyList) !== false
+        );
     }
     // Lasts 1 minute, which is 5 Rounds
     rage() {
@@ -65,11 +75,11 @@ class Berserker extends MartialCharacter {
     }
 
     wantsToBigBonk() {
-        return this.AP >= 1 && this.pushedSpaces == 0;
+        return this.AP >= 1;
     }
     // One attack with a Greataxe. Everything left is spent on the Damage Enhancement (p. 51)
     bigBonk(enemyList) {
-        var target = this.determineTarget(enemyList);
+        var target = this.approachTarget(enemyList);
         if (target === false) {
             return;
         }
@@ -86,7 +96,7 @@ class Berserker extends MartialCharacter {
         }
         this.attack({
             target: target,
-            isMelee: true,
+            range: AttackRanges.MELEE,
             damage: 2 + bonusDamage,
             damageType: DamageTypes.SLASHING
         });

@@ -18,6 +18,7 @@ class Character {
         stealthBonus = 0,
         awarenessBonus = 0,
         hasSurprisedImmunity = false,
+        preferredRange = AttackRanges.MELEE,
         master
     }) {
         // Properties (variables)
@@ -60,8 +61,15 @@ class Character {
         // Part of EXPOSED that was caused by an own Critical Failure and only lasts 1 Round
         this.exposedByCriticalFailure = 0;
         this.grappledTarget = false;
-        // Spaces this character was pushed away and has to walk back before attacking
-        this.pushedSpaces = 0;
+
+        // Distance in lines this character tries to keep to the enemies
+        this.preferredRange = preferredRange;
+        // Current target, kept until it goes down or is out of reach
+        this.currentTarget = false;
+        // Line, own backline and direction towards the enemies are set in joinSide()
+        this.line = false;
+        this.backline = false;
+        this.direction = 0;
 
         // Whether this character dropped to 0 HP at any point of the fight, even if it recovered
         this.wasKnockedOut = false;
@@ -76,6 +84,13 @@ class Character {
     }
 
     // Methods
+    // Everyone starts in the backline, except for characters that are spawned by their master
+    joinSide({ isPlayerSide }) {
+        this.direction = isPlayerSide ? 1 : -1;
+        this.backline = isPlayerSide ? Lines.PLAYER_BACKLINE : Lines.ENEMY_BACKLINE;
+        this.line = this.master != false ? this.master.line : this.backline;
+    }
+
     takeTurn({ enemyList, allyList }) {
         // Slaves take turn
         for (let i = 0; i < this.slaves.length; i++) {
@@ -97,9 +112,10 @@ class Character {
         if (this.wantsToStandUp()) {
             this.standUp();
         }
-        if (this.pushedSpaces > 0) {
-            this.returnToMelee();
+        if (this.wantsToMoveBack(enemyList)) {
+            this.moveBack();
         }
+        this.approachTarget(enemyList);
     }
     startTurn() {
         // Being Exposed by an own Critical Failure ends after 1 Round (p. 32)
@@ -160,12 +176,16 @@ class Character {
         }
     }
     heal(amount) {
+        var wasStanding = this.HP > 0;
         this.HP = Math.min(this.maxHP, this.HP + amount);
         if (this.HP > 0) {
             this.statusConditions[StatusConditions.UNCONSCIOUS] = 0;
+            if (!wasStanding) {
+                this.regroup();
+            }
         }
     }
-    // Grapples on this character end when it goes down
+    // Grapples on this character end when it goes down or is pushed away
     releaseGrapplers() {
         var enemyArray = getEnemyArrayFor(this);
         for (let i = 0; i < enemyArray.length; i++) {
@@ -210,14 +230,102 @@ class Character {
         }
     }
 
-    // Targets the first standing character. Characters on Death's Door are only attacked,
-    // when nobody else is left.
-    determineTarget(characterArray) {
-        var standing = characterArray.find((character) => character.getHP() > 0);
-        if (standing) {
+    // Targets a random character in reach and sticks to it until it goes down or is out of reach.
+    // Characters on Death's Door are only attacked, when nobody else is left.
+    determineTarget(characterArray, range = this.preferredRange) {
+        if (this.grappledTarget !== false) {
+            return this.grappledTarget;
+        }
+        var inReach = this.getPossibleTargets(characterArray).filter(
+            (character) => this.getDistanceTo(character) <= range
+        );
+        if (!inReach.includes(this.currentTarget)) {
+            this.currentTarget =
+                inReach.length > 0
+                    ? inReach[rollDice({ dice: inReach.length, advantage: 0 }) - 1]
+                    : false;
+        }
+        return this.currentTarget;
+    }
+    getPossibleTargets(characterArray) {
+        var standing = characterArray.filter((character) => character.getHP() > 0);
+        if (standing.length > 0) {
             return standing;
         }
-        return characterArray.find((character) => !character.isDead()) || false;
+        return characterArray.filter((character) => !character.isDead());
+    }
+
+    // Lines
+    getDistanceTo(character) {
+        return Math.abs(character.line - this.line);
+    }
+    getNearest(characterArray) {
+        return characterArray.reduce((nearest, current) =>
+            this.getDistanceTo(current) < this.getDistanceTo(nearest) ? current : nearest
+        );
+    }
+    // Moves forward until there is a target in reach and returns it. Returns false when there is
+    // no target or no AP left to attack it.
+    // Always moves towards the nearest standing enemy, so it never enters or passes its line.
+    approachTarget(enemyList) {
+        var possibleTargets = this.getPossibleTargets(enemyList);
+        if (possibleTargets.length == 0) {
+            return false;
+        }
+        while (this.determineTarget(enemyList) === false) {
+            var nearest = this.getNearest(possibleTargets);
+            var linesToMove = this.getDistanceTo(nearest) - this.preferredRange;
+            if (this.AP < 1 || this.isGrappled()) {
+                return false;
+            }
+            this.payForMovingForward(linesToMove);
+            this.changeLine(Math.sign(nearest.line - this.line));
+        }
+        return this.AP >= 1 ? this.determineTarget(enemyList) : false;
+    }
+    // Moving 1 line takes a Move Action
+    payForMovingForward(linesToMove) {
+        this.AP--;
+    }
+    // Moves back when enemies are closer than preferred, as long as there is AP left to attack
+    wantsToMoveBack(enemyList) {
+        var possibleTargets = this.getPossibleTargets(enemyList);
+        return (
+            possibleTargets.length > 0 &&
+            this.AP >= 2 &&
+            this.line != this.backline &&
+            !this.isGrappled() &&
+            this.getDistanceTo(this.getNearest(possibleTargets)) < this.preferredRange
+        );
+    }
+    moveBack() {
+        this.AP--;
+        this.changeLine(-this.direction);
+    }
+    changeLine(step) {
+        this.line += step;
+        this.grappledTarget = false;
+        console.log(this.name + " moves to line " + this.line);
+    }
+    // Pushes this character back by 1 line, but never out of combat
+    push() {
+        if (this.line == this.backline) {
+            return;
+        }
+        console.log(this.name + " is pushed back");
+        this.releaseGrapplers();
+        this.changeLine(-this.direction);
+    }
+    // Enemies can move past characters that are down. Those fall back behind the enemies again
+    // when they recover.
+    regroup() {
+        var standingEnemies = getEnemyArrayFor(this).filter((enemy) => enemy.getHP() > 0);
+        while (standingEnemies.some((enemy) => (enemy.line - this.line) * this.direction <= 0)) {
+            this.line -= this.direction;
+        }
+    }
+    isGrappled() {
+        return getEnemyArrayFor(this).some((enemy) => enemy.grappledTarget === this);
     }
 
     wantsToStandUp() {
@@ -228,20 +336,6 @@ class Character {
         console.log(this.name + " stands up");
         this.AP--;
         this.statusConditions[StatusConditions.PRONE] = 0;
-    }
-
-    push(spaces) {
-        console.log(this.name + " is pushed " + spaces + " Space(s)");
-        this.pushedSpaces += spaces;
-    }
-    // Getting back into melee range takes a Move Action
-    returnToMelee() {
-        if (this.AP < 1) {
-            return;
-        }
-        console.log(this.name + " moves back into melee range");
-        this.AP--;
-        this.pushedSpaces = 0;
     }
 
     // Getter
@@ -292,8 +386,9 @@ class Character {
     }
     // Makes an Attack against PD and deals damage on a Hit.
     // Returns whether it hit and whether it was at least a Heavy Hit.
-    attack({ target, isMelee, damage, damageType, verb = "attacks" }) {
-        var advantage = this.getAttackAdvantageAgainst({ target, isMelee });
+    attack({ target, range, damage, damageType, verb = "attacks" }) {
+        var isMelee = range == AttackRanges.MELEE;
+        var advantage = this.getAttackAdvantageAgainst({ target, range });
         this.attackChecksThisTurn++;
         // EXPOSED ends after an Attack was made against the target
         target.statusConditions[StatusConditions.EXPOSED] = 0;
@@ -337,7 +432,8 @@ class Character {
         target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
         return { isHit: true, isHeavy: isHeavy };
     }
-    getAttackAdvantageAgainst({ target, isMelee }) {
+    getAttackAdvantageAgainst({ target, range }) {
+        var isMelee = range == AttackRanges.MELEE;
         var advantage = target.getAdvantageForAttackers();
         advantage += target.statusConditions[StatusConditions.EXPOSED];
         // Multiple Check Penalty: stacking Disadvantage (p. 31)
@@ -346,6 +442,13 @@ class Character {
             advantage += isMelee ? 1 : -1;
         }
         if (this.statusConditions[StatusConditions.PRONE]) {
+            advantage--;
+        }
+        // Close Quarters: Disadvantage on Ranged Attacks next to an enemy
+        var isNextToEnemy = getEnemyArrayFor(this).some(
+            (enemy) => enemy.getHP() > 0 && this.getDistanceTo(enemy) <= AttackRanges.MELEE
+        );
+        if (!isMelee && isNextToEnemy) {
             advantage--;
         }
         return advantage;

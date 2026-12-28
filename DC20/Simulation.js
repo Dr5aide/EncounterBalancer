@@ -236,11 +236,13 @@ function addPlayer({ playerBlueprint }) {
     spawnedPlayer.name = "Player " + spawnedPlayer.name;
     // Only PCs have Death's Door. Monsters die at 0 HP, even when they are on the player side
     spawnedPlayer.hasDeathsDoor = spawnedPlayer instanceof PlayerCharacter;
+    spawnedPlayer.joinSide({ isPlayerSide: true });
     character_playerSide.push(spawnedPlayer);
 }
 function addEnemy({ enemyBlueprint }) {
     var spawnedEnemy = new enemyBlueprint.class(enemyBlueprint.constructorObject);
     spawnedEnemy.name = "Enemy " + spawnedEnemy.name;
+    spawnedEnemy.joinSide({ isPlayerSide: false });
     character_enemySide.push(spawnedEnemy);
 }
 

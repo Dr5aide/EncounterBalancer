@@ -4,6 +4,24 @@ const Attributes = Object.freeze({
     CHARISMA: "CHA",
     INTELLIGENCE: "INT"
 });
+// Simplified positioning. All lines are in one row and the distance between two characters is the
+// number of steps between their lines.
+// "Out of combat" can't be entered yet. It is meant for cover and recovery later on.
+const Lines = Object.freeze({
+    PLAYER_OUT_OF_COMBAT: 0,
+    PLAYER_BACKLINE: 1,
+    PLAYER_FRONTLINE: 2,
+    ENEMY_FRONTLINE: 3,
+    ENEMY_BACKLINE: 4,
+    ENEMY_OUT_OF_COMBAT: 5
+});
+// Highest distance in lines that an attack can reach. Also used as the preferred distance of a
+// character.
+const AttackRanges = Object.freeze({
+    MELEE: 1,
+    RANGED: 2,
+    LONG_RANGED: 3
+});
 const DamageTypes = Object.freeze({
     BLUDGEONING: "bludgeoning",
     PIERCING: "piercing",
