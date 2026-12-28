@@ -1,15 +1,27 @@
+const Attributes = Object.freeze({
+    MIGHT: "MIG",
+    AGILITY: "AGI",
+    CHARISMA: "CHA",
+    INTELLIGENCE: "INT"
+});
 const DamageTypes = Object.freeze({
     BLUDGEONING: "bludgeoning",
     PIERCING: "piercing",
     SLASHING: "slashing",
-    BLEED: "bleed"
+    // Can't be reduced by any means, e.g. damage from bleeding
+    TRUE: "true"
 });
+// IMPAIRED and DAZED only affect Checks other than Attack Checks, so they currently have no effect
+// in the simulation.
 const StatusConditions = Object.freeze({
     EXPOSED: "exposed",
     PRONE: "prone",
     IMPAIRED: "impaired",
     DAZED: "dazed",
-    BLEEDING: "bleeding"
+    BLEEDING: "bleeding",
+    EXHAUSTED: "exhausted",
+    SURPRISED: "surprised",
+    UNCONSCIOUS: "unconscious"
 });
 
 function getInitializedStatusConditionsList() {

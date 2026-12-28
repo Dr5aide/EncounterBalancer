@@ -1,129 +1,108 @@
 // The character are targeted and focused dead in descending order (So Tanks should be first etc.)
 const scenarios = [
     {
-        name: "3 Barbarians",
+        name: "3 Berserkers",
         characters: [
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 1",
+                    name: "Berserker 1",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             },
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 2",
+                    name: "Berserker 2",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             },
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 3",
+                    name: "Berserker 3",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             }
         ]
     },
     {
-        name: "4 Barbarians",
+        name: "4 Berserkers",
         characters: [
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 1",
+                    name: "Berserker 1",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             },
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 2",
+                    name: "Berserker 2",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             },
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 3",
+                    name: "Berserker 3",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             },
             {
-                class: Barbarian,
+                class: Berserker,
                 constructorObject: {
-                    name: "Barbarian 4",
+                    name: "Berserker 4",
                     MIG: 3,
                     AGI: 1,
                     CHA: -2,
                     INT: 3,
                     Lvl: 2,
-                    baseHP: 6,
                     precisionArmor: 1,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 1,
                     master: false
                 }
             }
@@ -147,8 +126,6 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -167,8 +144,6 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -187,8 +162,6 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -207,8 +180,6 @@ const scenarios = [
                     baseHP: 9,
                     precisionArmor: 1,
                     areaArmor: 1,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -232,8 +203,6 @@ const scenarios = [
                     baseHP: 17,
                     precisionArmor: 3,
                     areaArmor: 2,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -252,8 +221,6 @@ const scenarios = [
                     baseHP: 17,
                     precisionArmor: 3,
                     areaArmor: 2,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -272,8 +239,6 @@ const scenarios = [
                     baseHP: 17,
                     precisionArmor: 3,
                     areaArmor: 2,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -297,8 +262,6 @@ const scenarios = [
                     baseHP: 11,
                     precisionArmor: 0,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -317,8 +280,6 @@ const scenarios = [
                     baseHP: 11,
                     precisionArmor: 0,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -342,8 +303,6 @@ const scenarios = [
                     baseHP: 7,
                     precisionArmor: 0,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             },
@@ -362,8 +321,6 @@ const scenarios = [
                     baseHP: 7,
                     precisionArmor: 0,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -387,8 +344,6 @@ const scenarios = [
                     baseHP: 24,
                     precisionArmor: 0,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -412,8 +367,6 @@ const scenarios = [
                     baseHP: 16,
                     precisionArmor: 0,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -437,8 +390,6 @@ const scenarios = [
                     baseHP: 38,
                     precisionArmor: 2,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }
@@ -462,8 +413,6 @@ const scenarios = [
                     baseHP: 28,
                     precisionArmor: 2,
                     areaArmor: 0,
-                    physicalSaveBonus: 1,
-                    mentalSaveBonus: 0,
                     master: false
                 }
             }

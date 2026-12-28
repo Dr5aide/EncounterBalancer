@@ -6,10 +6,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="bootstrap.css">
+  <script src="Enums.js"></script>
   <script src="CharacterBase.js"></script>
   <script src="CharacterClasses.js"></script>
   <script src="CharacterEnemies.js"></script>
-  <script src="Enums.js"></script>
   <script src="Scenarios.js"></script>
   <script src="Simulation.js"></script>
   <script src="Statblocks.js"></script>
@@ -60,7 +60,6 @@ simulate();">
       <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="NormalWinField">Win:</div>
       <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="CloseWinField">Close win:</div>
       <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="TPKField">TPK:</div>
-      <div class="border bg-dark p-1 mr-2" style="width: 150px; height: 36px;" id="InitiativeField">Initiative:</div>
     </div>
   </div>
   <div class="row" style="display: flex; flex-wrap: wrap;">
@@ -85,8 +84,13 @@ simulate();">
           </div>
           -->
           <div class="form-group" style="margin-bottom: 12px">
-            <label for="IniativeDC" title="in kg">Iniative DC</label>
-            <input type="number" class="form-control" id="IniativeDC" value="20" step="1" min="0"
+            <label for="SurprisedPlayers" title="The players go first, unless at least half of them are surprised">Surprised Players</label>
+            <input type="number" class="form-control" id="SurprisedPlayers" value="0" step="1" min="0"
+              onfocusout="validity.valid||(value='');">
+          </div>
+          <div class="form-group" style="margin-bottom: 12px">
+            <label for="SurprisedEnemies" title="Surprised characters have 2 AP less until the end of their first turn">Surprised Enemies</label>
+            <input type="number" class="form-control" id="SurprisedEnemies" value="0" step="1" min="0"
               onfocusout="validity.valid||(value='');">
           </div>
           <div class="form-group" style="margin-bottom: 12px">
@@ -135,7 +139,6 @@ simulate();">
             <tr>
               <th>Result</th>
               <th>Number of Turns</th>
-              <th>Initiative Won</th>
             </tr>
           </thead>
           <tbody id="tableContent" class="table-group-divider"></tbody>

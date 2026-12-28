@@ -1,10 +1,12 @@
 var character_playerSide = [];
-var character_playerSide_ordered = [];
+// Player side at the start of the fight, without characters spawned later
+var startingPlayers = [];
 var character_enemySide = [];
 var playerTurnsTaken = 0;
 var numberOfFights = 100;
-var iniativeDC = 20;
-var playersFirst;
+var surprisedPlayers = 0;
+var surprisedEnemies = 0;
+const maxRounds = 100;
 const closeWinThreshhold = 3; // a third
 var additionalSpawnIndex = 1;
 // Statistics
@@ -12,7 +14,6 @@ var totalEasyWins = 0;
 var totalNormalWins = 0;
 var totalCloseWins = 0;
 var totalTPKs = 0;
-var totalInitiativesWon = 0;
 
 function init() {
     // init radio buttons for enemy scenarios
@@ -84,7 +85,16 @@ function init() {
 function simulate() {
     numberOfFights = readNumberInput({ id: "NumberOfFights", min: 1, fallback: numberOfFights });
     //numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
-    iniativeDC = readNumberInput({ id: "IniativeDC", min: 0, fallback: iniativeDC });
+    surprisedPlayers = readNumberInput({
+        id: "SurprisedPlayers",
+        min: 0,
+        fallback: surprisedPlayers
+    });
+    surprisedEnemies = readNumberInput({
+        id: "SurprisedEnemies",
+        min: 0,
+        fallback: surprisedEnemies
+    });
     //
     var tableBody = document.getElementById("tableContent");
     tableBody.innerHTML = "";
@@ -96,18 +106,15 @@ function simulate() {
         noteStatistics();
         // Create a new row
         const newRow = document.createElement("tr");
-        // Create two new cells for the row
+        // Create the cells for the row
         const cell1 = document.createElement("td");
         const cell2 = document.createElement("td");
-        const cell3 = document.createElement("td");
         // Fill the cells with values
         cell1.innerHTML = getResult();
         cell2.textContent = parseFloat(playerTurnsTaken.toFixed(2));
-        cell3.innerHTML = getInitiativeWon();
         // Append the cells to the new row
         newRow.appendChild(cell1);
         newRow.appendChild(cell2);
-        newRow.appendChild(cell3);
         // Append the new row to the table body
         tableBody.appendChild(newRow);
     }
@@ -130,21 +137,17 @@ function resetStatistics() {
     totalNormalWins = 0;
     totalCloseWins = 0;
     totalTPKs = 0;
-    totalInitiativesWon = 0;
 }
 
 function noteStatistics() {
     if (numberOfPlayersAlive() == character_playerSide.length) {
         totalEasyWins++;
-    } else if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
+    } else if (numberOfPlayersAlive() > startingPlayers.length / closeWinThreshhold) {
         totalNormalWins++;
     } else if (numberOfPlayersAlive() == 0) {
         totalTPKs++;
     } else {
         totalCloseWins++;
-    }
-    if (playersFirst) {
-        totalInitiativesWon++;
     }
 }
 
@@ -163,8 +166,6 @@ function displayStatistics() {
         '<span style="color: red;">TPK: ' +
         Math.round((totalTPKs / numberOfFights) * 100) +
         "%</span>";
-    document.getElementById("InitiativeField").innerHTML =
-        "Initiative: " + Math.round((totalInitiativesWon / numberOfFights) * 100) + "%";
 }
 
 function startGroupFigth() {
@@ -228,6 +229,8 @@ function loadEnemyScenario() {
 function addPlayer({ playerBlueprint }) {
     var spawnedPlayer = new playerBlueprint.class(playerBlueprint.constructorObject);
     spawnedPlayer.name = "Player " + spawnedPlayer.name;
+    // Only PCs have Death's Door. Monsters die at 0 HP, even when they are on the player side
+    spawnedPlayer.hasDeathsDoor = spawnedPlayer instanceof PlayerCharacter;
     character_playerSide.push(spawnedPlayer);
 }
 function addEnemy({ enemyBlueprint }) {
@@ -252,7 +255,7 @@ function getResult() {
     if (numberOfPlayersAlive() == character_playerSide.length) {
         return "All survived";
     }
-    if (numberOfPlayersAlive() > character_playerSide_ordered.length / closeWinThreshhold) {
+    if (numberOfPlayersAlive() > startingPlayers.length / closeWinThreshhold) {
         return '<span style="color: green;">' + numberOfPlayersAlive() + " survived</span>";
     }
     if (numberOfPlayersAlive() == 0) {
@@ -260,81 +263,51 @@ function getResult() {
     }
     return '<span style="color: yellow;">' + numberOfPlayersAlive() + " survived</span>";
 }
-function getInitiativeWon() {
-    if (playersFirst) {
-        return '<span style="color: green;"> true </span>';
-    } else {
-        return '<span style="color: red;"> false </span>';
-    }
-}
 
+// Initiative (p. 148-151): There are as many Enemy Turns as PC Turns per Round and both sides
+// alternate. The players go first, unless at least half of them are Surprised.
 function fight(character_playerSide, character_enemySide) {
-    // roll for initiative
-    for (let i = 0; i < character_playerSide.length; i++) {
-        character_playerSide[i].initiativeRoll = character_playerSide[i].rollFlatAttackCheck({
-            advantage: 0
-        });
-    }
-    // order players (as a copy, so the targeting order of the scenario stays untouched)
-    character_playerSide_ordered = [...character_playerSide];
-    bubbleSortDescending(character_playerSide_ordered, "initiativeRoll");
-    // player or enemies first?
-    playersFirst = character_playerSide_ordered[0].initiativeRoll > iniativeDC;
+    startingPlayers = [...character_playerSide];
+    startingPlayers.slice(0, surprisedPlayers).forEach((player) => player.becomeSurprised());
+    character_enemySide.slice(0, surprisedEnemies).forEach((enemy) => enemy.becomeSurprised());
+    var playersFirst =
+        Math.min(surprisedPlayers, startingPlayers.length) < startingPlayers.length / 2;
+    // Distribute the enemies over the Enemy Turns. With fewer enemies than players some stay empty.
+    // Characters spawned mid-fight take their turn through their master, so they aren't included.
+    var turnsPerRound = startingPlayers.length;
+    var enemyTurns = startingPlayers.map(() => []);
+    character_enemySide.forEach((enemy, i) => enemyTurns[i % turnsPerRound].push(enemy));
     // takeTurns
-    // Turns are counted in whole numbers to avoid rounding errors.
-    // Characters spawned mid-fight take their turn through their master, so they aren't counted here.
-    const playerCount = character_playerSide.length;
-    const enemyCount = character_enemySide.length;
-    var playerTurnCount = 0;
-    var enemyTurnCount = 0;
-    while (playerTurnCount < 100 * playerCount) {
-        // Determine which teams turn it is (compares the rounds completed by each side)
-        var playersTurnProgress = playerTurnCount * enemyCount;
-        var enemiesTurnProgress = enemyTurnCount * playerCount;
-        var playerTurn;
-        if (playersTurnProgress == enemiesTurnProgress) {
-            playerTurn = playersFirst;
-        }
-        if (playersTurnProgress < enemiesTurnProgress) {
-            playerTurn = true;
-        }
-        if (playersTurnProgress > enemiesTurnProgress) {
-            playerTurn = false;
-        }
-        // let the character take a turn
-        if (playerTurn) {
-            // Determine whose turn it is
-            var playerIndex = playerTurnCount % playerCount;
-            // take the turn
-            character_playerSide_ordered[playerIndex].takeTurn({
-                enemyList: character_enemySide,
-                allyList: character_playerSide
-            });
-            character_playerSide_ordered[playerIndex].resetAfterTurn();
-            // progress the turn
-            playerTurnCount++;
-        } else {
-            // Determine whose turn it is
-            var enemyIndex = enemyTurnCount % enemyCount;
-            // take the turn
-            character_enemySide[enemyIndex].takeTurn({
-                enemyList: character_playerSide,
-                allyList: character_enemySide
-            });
-            character_enemySide[enemyIndex].resetAfterTurn();
-            // progress the turn
-            enemyTurnCount++;
-        }
-        if (
-            !(
-                charactersStillAlive(character_playerSide) &&
-                charactersStillAlive(character_enemySide)
-            )
-        ) {
-            break;
+    playerTurnsTaken = 0;
+    for (let turn = 0; turn < maxRounds * turnsPerRound; turn++) {
+        var playerTurn = {
+            characters: [startingPlayers[turn % turnsPerRound]],
+            enemyList: character_enemySide,
+            allyList: character_playerSide
+        };
+        var enemyTurn = {
+            characters: enemyTurns[turn % turnsPerRound],
+            enemyList: character_playerSide,
+            allyList: character_enemySide
+        };
+        var turnPair = playersFirst ? [playerTurn, enemyTurn] : [enemyTurn, playerTurn];
+        for (let side of turnPair) {
+            for (let character of side.characters) {
+                character.takeTurn({ enemyList: side.enemyList, allyList: side.allyList });
+                character.resetAfterTurn();
+                if (
+                    !(
+                        charactersStillAlive(character_playerSide) &&
+                        charactersStillAlive(character_enemySide)
+                    )
+                ) {
+                    playerTurnsTaken = (turn + 1) / turnsPerRound;
+                    return;
+                }
+            }
         }
     }
-    playerTurnsTaken = playerTurnCount / playerCount;
+    playerTurnsTaken = maxRounds;
 }
 
 function charactersStillAlive(characterArray) {
@@ -353,7 +326,7 @@ function numberOfEnemiesAlive() {
 function numberOfCharactersStillAlive(characterArray) {
     var numberStillAlive = 0;
     for (let i = 0; i < characterArray.length; i++) {
-        if (characterArray[i].getHP() > 0) {
+        if (!characterArray[i].isDead()) {
             numberStillAlive++;
         }
     }
@@ -376,44 +349,4 @@ function getEnemyArrayFor(character) {
         }
     }
     return character_enemySide;
-}
-
-//GPT
-// Bubble sort function to sort by age
-function bubbleSort(arr, key) {
-    let len = arr.length;
-    let swapped;
-
-    do {
-        swapped = false;
-        for (let i = 0; i < len - 1; i++) {
-            if (arr[i][key] > arr[i + 1][key]) {
-                // Swap the elements
-                let temp = arr[i];
-                arr[i] = arr[i + 1];
-                arr[i + 1] = temp;
-                swapped = true;
-            }
-        }
-        len--; // reduce the length of the array to be sorted
-    } while (swapped);
-}
-function bubbleSortDescending(arr, key) {
-    let len = arr.length;
-    let swapped;
-
-    do {
-        swapped = false;
-        for (let i = 0; i < len - 1; i++) {
-            // Change the comparison for descending order
-            if (arr[i][key] < arr[i + 1][key]) {
-                // Swap the elements
-                let temp = arr[i];
-                arr[i] = arr[i + 1];
-                arr[i + 1] = temp;
-                swapped = true;
-            }
-        }
-        len--; // Reduce the length of the array to be sorted
-    } while (swapped);
 }

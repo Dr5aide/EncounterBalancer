@@ -40,6 +40,10 @@ function fillModal(index) {
     tableBody.innerHTML = ""; // Clear any existing rows
 
     const character = getAllCharacters()[index]; // Assuming getAllCharacters() returns an array of character objects
+    character["Save DC"] = character.getSaveDC();
+    Object.values(Attributes).forEach((attribute) => {
+        character[attribute + " Save"] = character.getSaveModifier(attribute);
+    });
 
     // Define an array of keys that you want to display in the table
     const keysToDisplay = [
@@ -50,6 +54,7 @@ function fillModal(index) {
         "prime",
         "Lvl",
         "CM",
+        "tier",
         "AP",
         "SP",
         "MP",
@@ -58,8 +63,11 @@ function fillModal(index) {
         "areaArmor",
         "PD",
         "AD",
-        "physicalSaveBonus",
-        "mentalSaveBonus"
+        "Save DC",
+        "MIG Save",
+        "AGI Save",
+        "CHA Save",
+        "INT Save"
     ];
 
     // Iterate over the character properties and populate the table
