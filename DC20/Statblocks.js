@@ -9,7 +9,7 @@ function initStatblocks() {
         // Create the label
         const label = document.createElement("label");
         label.className = "mr-2";
-        label.textContent = removeDigitFromEnd(allCharacters[i].name);
+        label.textContent = allCharacters[i].name;
         label.htmlFor = `button-${i}`;
         label.style = "margin-left: 10px;";
 
@@ -94,20 +94,5 @@ function fillModal(index) {
 }
 
 function getAllCharacters() {
-    var exampleCharacters = [];
-    for (let i = 0; i < scenarios.length; i++) {
-        var enemyBlueprint = scenarios[i].characters[0];
-        exampleCharacters[i] = new enemyBlueprint.class(enemyBlueprint.constructorObject);
-    }
-    return exampleCharacters;
-}
-
-function removeDigitFromEnd(str) {
-    // Check if the last character is a digit
-    if (str.length > 0 && /\d$/.test(str)) {
-        // Remove the last character and return the string
-        return str.slice(0, -1);
-    }
-    // Return the original string if the last character is not a digit
-    return str;
+    return creatures.map((creature) => new creature.class(creature.constructorObject));
 }

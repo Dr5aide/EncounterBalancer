@@ -4,6 +4,9 @@ var startingPlayers = [];
 var character_enemySide = [];
 var playerTurnsTaken = 0;
 var numberOfFights = 100;
+// Blueprints of all creatures that take part in the fights, one entry for each of them
+var playerParty = [];
+var enemyParty = [];
 // Selected in the settings, either one of the AmbushTypes or randomAmbush
 const randomAmbush = "random";
 var ambushSetting = randomAmbush;
@@ -21,68 +24,8 @@ var totalCloseWins = 0;
 var totalTPKs = 0;
 
 function init() {
-    // init radio buttons for enemy scenarios
-    var radioGroup = document.getElementById("radioGroupPlayerScenarios");
-    for (let i = 0; i < scenarios.length; i++) {
-        // Create radio input
-        const radioInput = document.createElement("input");
-        radioInput.type = "radio";
-        radioInput.className = "form-check-input";
-        radioInput.name = "dynamicRadioPlayers";
-        radioInput.id = `radio-${i}-Players`;
-        radioInput.value = i;
-
-        // Create label
-        const radioLabel = document.createElement("label");
-        radioLabel.className = "form-check-label";
-        radioLabel.htmlFor = radioInput.id;
-        radioLabel.textContent = scenarios[i].name;
-
-        // Create wrapper div
-        const radioWrapper = document.createElement("div");
-        radioWrapper.className = "form-check";
-        radioWrapper.appendChild(radioInput);
-        radioWrapper.appendChild(radioLabel);
-
-        // Append the wrapper div to the radioGroup
-        radioGroup.appendChild(radioWrapper);
-
-        // Automatically select the first radio button
-        if (i == 0) {
-            radioInput.checked = true;
-        }
-    }
-    // init radio buttons for enemy scenarios
-    radioGroup = document.getElementById("radioGroupEnemyScenarios");
-    for (let i = 0; i < scenarios.length; i++) {
-        // Create radio input
-        const radioInput = document.createElement("input");
-        radioInput.type = "radio";
-        radioInput.className = "form-check-input";
-        radioInput.name = "dynamicRadioEnemies";
-        radioInput.id = `radio-${i}-Enemies`;
-        radioInput.value = i;
-
-        // Create label
-        const radioLabel = document.createElement("label");
-        radioLabel.className = "form-check-label";
-        radioLabel.htmlFor = radioInput.id;
-        radioLabel.textContent = scenarios[i].name;
-
-        // Create wrapper div
-        const radioWrapper = document.createElement("div");
-        radioWrapper.className = "form-check";
-        radioWrapper.appendChild(radioInput);
-        radioWrapper.appendChild(radioLabel);
-
-        // Append the wrapper div to the radioGroup
-        radioGroup.appendChild(radioWrapper);
-
-        // Automatically select the first radio button
-        if (i == 0) {
-            radioInput.checked = true;
-        }
-    }
+    initParty("Player");
+    initParty("Enemy");
     // init StatblockButtonContainer
     initStatblocks();
 }
@@ -91,11 +34,19 @@ function simulate() {
     numberOfFights = readNumberInput({ id: "NumberOfFights", min: 1, fallback: numberOfFights });
     //numberOfPlayers = parseInt(document.getElementById("NumberOfPlayers").value);
     ambushSetting = document.getElementById("Ambush").value;
+    playerParty = readParty("Player");
+    enemyParty = readParty("Enemy");
     //
     var tableBody = document.getElementById("tableContent");
     tableBody.innerHTML = "";
     //
     resetStatistics();
+    if (playerParty.length == 0 || enemyParty.length == 0) {
+        tableBody.innerHTML =
+            '<tr><td colspan="3">Both sides need at least one creature.</td></tr>';
+        displayStatistics();
+        return;
+    }
     for (let i = 0; i < numberOfFights; i++) {
         startGroupFigth();
         //
@@ -177,9 +128,11 @@ function startGroupFigth() {
     additionalSpawnIndex = 1;
     ambush = pickAmbush();
     // playerSide
-    loadPlayerScenario();
+    character_playerSide = [];
+    playerParty.forEach((blueprint) => addPlayer({ playerBlueprint: blueprint }));
     // enemySide
-    loadEnemyScenario();
+    character_enemySide = [];
+    enemyParty.forEach((blueprint) => addEnemy({ enemyBlueprint: blueprint }));
     //
     console.log("Fight");
     console.log(character_playerSide);
@@ -188,47 +141,6 @@ function startGroupFigth() {
     // actual fight
     fight(character_playerSide, character_enemySide);
     sumUpFigth();
-}
-
-function loadPlayerScenario() {
-    character_playerSide = [];
-    //
-    const radioGroup = document.getElementById("radioGroupPlayerScenarios");
-    // Get all radio inputs
-    const radios = radioGroup.querySelectorAll('input[type="radio"]');
-    // Default value if no radio button is selected
-    let selectedIndex = -1;
-    // Find the index of the selected radio button
-    radios.forEach((radio, index) => {
-        if (radio.checked) {
-            selectedIndex = index;
-        }
-    });
-    // Instatiate the Scenario
-    for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
-        var iPlayer = scenarios[selectedIndex].characters[i];
-        addPlayer({ playerBlueprint: iPlayer });
-    }
-}
-function loadEnemyScenario() {
-    character_enemySide = [];
-    //
-    const radioGroup = document.getElementById("radioGroupEnemyScenarios");
-    // Get all radio inputs
-    const radios = radioGroup.querySelectorAll('input[type="radio"]');
-    // Default value if no radio button is selected
-    let selectedIndex = -1;
-    // Find the index of the selected radio button
-    radios.forEach((radio, index) => {
-        if (radio.checked) {
-            selectedIndex = index;
-        }
-    });
-    // Instatiate the Scenario
-    for (let i = 0; i < scenarios[selectedIndex].characters.length; i++) {
-        var iEnemy = scenarios[selectedIndex].characters[i];
-        addEnemy({ enemyBlueprint: iEnemy });
-    }
 }
 
 function addPlayer({ playerBlueprint }) {
