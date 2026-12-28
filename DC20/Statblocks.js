@@ -15,7 +15,7 @@ function initStatblocks() {
 
         // Create the button
         const button = document.createElement("button");
-        button.className = "btn btn-primary";
+        button.className = "btn btn-secondary";
         button.id = `button-${i}`;
         button.textContent = "📝";
         button.setAttribute("data-bs-toggle", "modal");

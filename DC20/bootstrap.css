@@ -20,6 +20,11 @@
   --danger: #dc3545;
   --light: #f8f9fa;
   --dark: #343a40;
+  /* DC20 purple from the cover of the Core Rules */
+  --highlight: #6d14ce;
+  --highlight-hover: #5b11ac;
+  --highlight-active: #4e0e94;
+  --highlight-glow: rgba(109, 20, 206, 0.5);
   --breakpoint-xs: 0;
   --breakpoint-sm: 576px;
   --breakpoint-md: 768px;
@@ -2179,9 +2184,9 @@ pre code {
 .form-control:focus {
   color: #495057;
   background-color: #ced4da;
-  border-color: #afb5ba;
+  border-color: var(--highlight);
   outline: 0;
-  box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+  box-shadow: 0 0 0 0.2rem var(--highlight-glow);
 }
 
 .form-control::placeholder {
@@ -2717,6 +2722,29 @@ fieldset:disabled a.btn {
 .btn-primary:not(:disabled):not(.disabled).active:focus,
 .show>.btn-primary.dropdown-toggle:focus {
   box-shadow: 0 0 0 0.2rem rgba(130, 138, 145, 0.5);
+}
+
+.btn-highlight {
+  color: #fff;
+  background-color: var(--highlight);
+  border-color: var(--highlight);
+}
+
+.btn-highlight:hover {
+  color: #fff;
+  background-color: var(--highlight-hover);
+  border-color: var(--highlight-active);
+}
+
+.btn-highlight:focus {
+  color: #fff;
+  box-shadow: 0 0 0 0.2rem var(--highlight-glow);
+}
+
+.btn-highlight:not(:disabled):active {
+  color: #fff;
+  background-color: var(--highlight-active);
+  border-color: var(--highlight-active);
 }
 
 .btn-secondary {

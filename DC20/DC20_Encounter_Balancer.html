@@ -53,7 +53,7 @@
 
 <body style="margin-left: 15px;" onload="init();
 simulate();">
-  <div class="d-flex justify-content-between p-3 bg-primary text-white">
+  <div class="d-flex justify-content-between p-3 bg-secondary text-white">
     <h2 class="mb-0" style="padding-right: 20px">
       DC20 Encounter Balancer
     </h2>
@@ -68,7 +68,7 @@ simulate();">
     <!-- left side -->
     <div class="settings-column float-left">
       <!-- Settings -->
-      <form class="text-white bg-secondary" style="height: 100%" onSubmit="return false;">
+      <form class="text-white bg-primary" style="height: 100%" onSubmit="return false;">
         <div style="margin-left: 15px; margin-right: 15px; margin-top: 0px; padding-bottom: 10px">
           <h3 class="text-white text-left" style="padding-top: 20px">
             Settings
@@ -95,9 +95,9 @@ simulate();">
             </select>
           </div>
           <div class="form-group" style="margin-bottom: 12px">
-            <button type="button" class="float-left btn btn-primary" data-bs-toggle="modal"
+            <button type="button" class="float-left btn btn-secondary" data-bs-toggle="modal"
               data-bs-target="#AddContentModal">Add more</button>
-            <button type="button" class="float-right btn btn-primary" tabindex="1"
+            <button type="button" class="float-right btn btn-highlight" tabindex="1"
               onclick="simulate()">Simulate</button>
           </div>
           <div class="clearfix" style="margin-bottom: 20px;"></div>
@@ -106,14 +106,14 @@ simulate();">
             <label for="PlayerScenario">Players</label>
             <div class="d-flex">
               <select class="form-control mr-2" id="PlayerScenario"></select>
-              <button type="button" class="btn btn-primary" onclick="loadScenario('Player')">Load</button>
+              <button type="button" class="btn btn-secondary" onclick="loadScenario('Player')">Load</button>
             </div>
           </div>
           <div class="form-group" style="margin-bottom: 12px">
             <label for="EnemyScenario">Enemies</label>
             <div class="d-flex">
               <select class="form-control mr-2" id="EnemyScenario"></select>
-              <button type="button" class="btn btn-primary" onclick="loadScenario('Enemy')">Load</button>
+              <button type="button" class="btn btn-secondary" onclick="loadScenario('Enemy')">Load</button>
             </div>
           </div>
           <div class="row" style="margin-left: -5px; margin-right: -5px;">
@@ -135,7 +135,7 @@ simulate();">
             </div>
           </div>
           <!-- Dummy Button to catch onEnter-->
-          <button class="float-right btn btn-primary p-1" style="position: absolute; left: -2000px" title="Dummy Button"
+          <button class="float-right btn btn-secondary p-1" style="position: absolute; left: -2000px" title="Dummy Button"
             onclick=""></button>
           <!-- Statblock Buttons-->
           <h5 class="text-white text-left" style="margin-top: 10px;">Creatures</h5>
