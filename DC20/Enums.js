@@ -26,6 +26,11 @@ const DamageTypes = Object.freeze({
     BLUDGEONING: "bludgeoning",
     PIERCING: "piercing",
     SLASHING: "slashing",
+    COLD: "cold",
+    FIRE: "fire",
+    LIGHTNING: "lightning",
+    PSYCHIC: "psychic",
+    RADIANT: "radiant",
     // Can't be reduced by any means, e.g. damage from bleeding
     TRUE: "true"
 });

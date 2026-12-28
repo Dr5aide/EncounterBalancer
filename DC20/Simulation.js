@@ -4,7 +4,7 @@ var startingPlayers = [];
 var character_enemySide = [];
 var playerTurnsTaken = 0;
 var numberOfFights = 100;
-// Blueprints of all creatures that take part in the fights, one entry for each of them
+// Blueprints of all characters that take part in the fights, one entry for each of them
 var playerParty = [];
 var enemyParty = [];
 // Selected in the settings, either one of the AmbushTypes or randomAmbush
@@ -43,7 +43,7 @@ function simulate() {
     resetStatistics();
     if (playerParty.length == 0 || enemyParty.length == 0) {
         tableBody.innerHTML =
-            '<tr><td colspan="3">Both sides need at least one creature.</td></tr>';
+            '<tr><td colspan="3">Both sides need at least one character.</td></tr>';
         displayStatistics();
         return;
     }
@@ -231,7 +231,7 @@ function getSurprisedResult() {
     return '<span style="color: ' + color + ';">' + text + "</span>";
 }
 
-// Surprise (p. 148): Creatures that are unaware of the impending fight are Surprised.
+// Surprise (p. 148): Characters that are unaware of the impending fight are Surprised.
 // Every ambusher makes a Stealth Check against the Passive Awareness of each defender. Noticing a
 // single ambusher is enough to be aware of the fight, so only the lowest Check matters.
 function rollAmbush({ ambushers, defenders }) {
@@ -334,6 +334,10 @@ function isThisAnEnemy(character) {
         }
     }
     return false;
+}
+
+function getAllyArrayFor(character) {
+    return isThisAnEnemy(character) ? character_enemySide : character_playerSide;
 }
 
 function getEnemyArrayFor(character) {

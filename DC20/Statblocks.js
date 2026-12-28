@@ -94,5 +94,5 @@ function fillModal(index) {
 }
 
 function getAllCharacters() {
-    return creatures.map((creature) => new creature.class(creature.constructorObject));
+    return characters.map((character) => new character.class(character.constructorObject));
 }

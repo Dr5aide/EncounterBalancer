@@ -10,7 +10,7 @@
   <script src="CharacterBase.js"></script>
   <script src="CharacterClasses.js"></script>
   <script src="CharacterEnemies.js"></script>
-  <script src="Creatures.js"></script>
+  <script src="Characters.js"></script>
   <script src="Scenarios.js"></script>
   <script src="Parties.js"></script>
   <script src="Simulation.js"></script>
@@ -30,7 +30,7 @@
         margin-left: 15px;
         margin-right: 15px;
         flex: 0 0 auto;
-        max-width: 400px;
+        max-width: 416px;
       }
       .table-column {
         padding-right: 15px;
@@ -119,17 +119,17 @@ simulate();">
           <div class="row" style="margin-left: -5px; margin-right: -5px;">
             <div class="col-6" style="padding: 0 5px; word-wrap: break-word; overflow-wrap: break-word;">
               <div class="form-group">
-                <label class="form-label">Players</label>
-                <div id="PlayerCreatures">
-                  <!-- Creatures will be populated here -->
+                <label class="form-label">Players <small id="PlayerTotal" title="Total number of characters"></small></label>
+                <div id="PlayerCharacters">
+                  <!-- Characters will be populated here -->
                 </div>
               </div>
             </div>
             <div class="col-6" style="padding: 0 5px; word-wrap: break-word; overflow-wrap: break-word;">
               <div class="form-group">
-                <label class="form-label">Enemies</label>
-                <div id="EnemyCreatures">
-                  <!-- Creatures will be populated here -->
+                <label class="form-label">Enemies <small id="EnemyTotal" title="Total number of characters"></small></label>
+                <div id="EnemyCharacters">
+                  <!-- Characters will be populated here -->
                 </div>
               </div>
             </div>
@@ -138,7 +138,7 @@ simulate();">
           <button class="float-right btn btn-secondary p-1" style="position: absolute; left: -2000px" title="Dummy Button"
             onclick=""></button>
           <!-- Statblock Buttons-->
-          <h5 class="text-white text-left" style="margin-top: 10px;">Creatures</h5>
+          <h5 class="text-white text-left" style="margin-top: 10px;">Characters</h5>
           <div class="container">
             <div id="StatblockButtonContainer" class="d-flex flex-column"></div>
           </div>
@@ -206,9 +206,9 @@ simulate();">
           ...CharacterClasses.js or CharacterEnemies.js for more kinds of characters. Most of the basic character logic
           is implemented in CharacterBase.js, so adding a new one is mostly copy&paste from existing characters.
           Missing status effects and functionality may be added in the future.<br>
-          ...Creatures.js for the stats of a creature. Every entry is automatically added to the lists of both
+          ...Characters.js for the stats of a character. Every entry is automatically added to the lists of both
           sides.<br>
-          ...Scenarios.js for more arrangements of creatures that can be loaded for either side.<br><br>
+          ...Scenarios.js for more arrangements of characters that can be loaded for either side.<br><br>
           FYI: For a detailed rundown of all the simulated fights got to ⋮ > More tools > Developer tools > Console
         </div>
         <div class="modal-footer">

@@ -19,6 +19,9 @@ class Character {
         awarenessBonus = 0,
         hasSurprisedImmunity = false,
         preferredRange = AttackRanges.MELEE,
+        attackBonus = 0,
+        ignoresCloseQuarters = false,
+        wearsHeavyArmor = false,
         master
     }) {
         // Properties (variables)
@@ -54,6 +57,15 @@ class Character {
         this.stealthBonus = stealthBonus;
         this.awarenessBonus = awarenessBonus;
         this.hasSurprisedImmunity = hasSurprisedImmunity;
+
+        // Permanent bonus to Attack Checks, e.g. from a Spell Focus
+        this.attackBonus = attackBonus;
+        this.ignoresCloseQuarters = ignoresCloseQuarters;
+        this.wearsHeavyArmor = wearsHeavyArmor;
+        // Size of a die that is added to the next Attack Check of this character (Help Action)
+        this.helpDie = 0;
+        // Size of a die that is added to the next Attack Check against this character
+        this.dieForAttackers = 0;
 
         // Attack Checks made this turn, for the Multiple Check Penalty (p. 31)
         this.attackChecksThisTurn = 0;
@@ -375,20 +387,54 @@ class Character {
     getAdvantageForAttackers() {
         return 0;
     }
-    // Advantage (or Disadvantage when negative) on Saves because of a Feature
+    getAttackBonus() {
+        return this.attackBonus;
+    }
+    // Advantage (or Disadvantage when negative) on Saves because of armor or a Feature
     getSaveAdvantage(attribute) {
-        return 0;
+        return this.wearsHeavyArmor && attribute == Attributes.AGILITY ? -1 : 0;
+    }
+    // Whether the first attack of all allies is improved by a Bard
+    isPerforming() {
+        return false;
     }
 
     // rolls
     rollStealth() {
         return rollDice({ dice: 20, advantage: 0 }) + this.getStealthModifier();
     }
+    // All bonus dice for an Attack Check. Dice that were granted for a single attack are used up.
+    rollAttackDice({ target, bonusDice }) {
+        var dice = [...bonusDice, this.helpDie, target.dieForAttackers];
+        this.helpDie = 0;
+        target.dieForAttackers = 0;
+        if (
+            this.attackChecksThisTurn == 0 &&
+            getAllyArrayFor(this).some((ally) => ally.isPerforming())
+        ) {
+            dice.push(4);
+        }
+        return dice
+            .filter((die) => die > 0)
+            .reduce((sum, die) => sum + rollDice({ dice: die, advantage: 0 }), 0);
+    }
     // Makes an Attack against PD and deals damage on a Hit.
-    // Returns whether it hit and whether it was at least a Heavy Hit.
-    attack({ target, range, damage, damageType, verb = "attacks" }) {
+    // heavyDamage: additional damage on Heavy Hits
+    // bonusDice: sizes of the dice that are added to the Attack Check
+    // Returns whether it hit, whether it was at least a Heavy Hit and whether it was a Critical Hit.
+    attack({
+        target,
+        range,
+        damage,
+        damageType,
+        heavyDamage = 0,
+        bonusAdvantage = 0,
+        bonusDice = [],
+        verb = "attacks"
+    }) {
         var isMelee = range == AttackRanges.MELEE;
-        var advantage = this.getAttackAdvantageAgainst({ target, range });
+        var advantage = this.getAttackAdvantageAgainst({ target, range }) + bonusAdvantage;
+        var attackBonus = this.getAttackBonus() + this.rollAttackDice({ target, bonusDice });
         this.attackChecksThisTurn++;
         // EXPOSED ends after an Attack was made against the target
         target.statusConditions[StatusConditions.EXPOSED] = 0;
@@ -398,7 +444,8 @@ class Character {
         var attackCheck =
             numberRolled +
             this.prime +
-            this.CM -
+            this.CM +
+            attackBonus -
             this.statusConditions[StatusConditions.EXHAUSTED];
         console.log(this.name + " " + verb + " " + target.name + " with " + attackCheck);
         // Attacks within 1 Space against Unconscious targets automatically are Critical Hits
@@ -415,13 +462,13 @@ class Character {
         var margin = attackCheck - target.getPD();
         if (numberRolled == 1 || (margin < 0 && !isCritical)) {
             console.log("Miss");
-            return { isHit: false, isHeavy: false };
+            return { isHit: false, isHeavy: false, isCritical: false };
         }
         // Heavy, Brutal and Critical Hits each deal +Tier damage (p. 38)
         var isHeavy = margin >= 5;
         var damageAmount = damage;
         if (isHeavy) {
-            damageAmount += this.tier;
+            damageAmount += this.tier + heavyDamage;
         }
         if (margin >= 10) {
             damageAmount += this.tier;
@@ -430,7 +477,7 @@ class Character {
             damageAmount += this.tier;
         }
         target.takeDamage({ damageAmount: damageAmount, damageType: damageType });
-        return { isHit: true, isHeavy: isHeavy };
+        return { isHit: true, isHeavy: isHeavy, isCritical: isCritical };
     }
     getAttackAdvantageAgainst({ target, range }) {
         var isMelee = range == AttackRanges.MELEE;
@@ -448,7 +495,7 @@ class Character {
         var isNextToEnemy = getEnemyArrayFor(this).some(
             (enemy) => enemy.getHP() > 0 && this.getDistanceTo(enemy) <= AttackRanges.MELEE
         );
-        if (!isMelee && isNextToEnemy) {
+        if (!isMelee && isNextToEnemy && !this.ignoresCloseQuarters) {
             advantage--;
         }
         return advantage;
@@ -476,7 +523,7 @@ class Character {
         var attribute = attributes.reduce((best, current) =>
             this.getSaveModifier(current) > this.getSaveModifier(best) ? current : best
         );
-        // Unconscious creatures automatically fail Might and Agility Saves (p. 178)
+        // Unconscious characters automatically fail Might and Agility Saves (p. 178)
         if (
             this.statusConditions[StatusConditions.UNCONSCIOUS] &&
             (attribute == Attributes.MIGHT || attribute == Attributes.AGILITY)
@@ -495,27 +542,96 @@ class Character {
 }
 
 class PlayerCharacter extends Character {
-    // levelUpHP: HP gained on each level, starting with level 1
-    constructor({ levelUpHP, ...stats }) {
-        super({ ...stats, AP: 4, baseHP: sumUpToLevel(levelUpHP, stats.Lvl) });
+    // levelUpHP, levelUpSP, levelUpMP: gained on each level, starting with level 1
+    // mainAttack: { range, damage, damageType, heavyDamage } of an attack that costs 1 AP
+    constructor({ levelUpHP, levelUpSP = [], levelUpMP = [], mainAttack, ...stats }) {
+        super({
+            ...stats,
+            AP: 4,
+            SP: sumUpToLevel(levelUpSP, stats.Lvl),
+            MP: sumUpToLevel(levelUpMP, stats.Lvl),
+            baseHP: sumUpToLevel(levelUpHP, stats.Lvl),
+            preferredRange: mainAttack.range
+        });
+        this.mainAttack = mainAttack;
+        // Remaining Rounds of a class feature that lasts for 1 minute
+        this.featureCounter = 0;
     }
-}
 
-class MartialCharacter extends PlayerCharacter {
-    // levelUpSP: SP gained on each level, starting with level 1
-    constructor({ levelUpSP, ...stats }) {
-        super({ ...stats, SP: sumUpToLevel(levelUpSP, stats.Lvl), MP: 0 });
+    startTurn() {
+        super.startTurn();
+        this.featureCounter--;
+        if (this.statusConditions[StatusConditions.UNCONSCIOUS]) {
+            this.featureCounter = 0;
+        }
     }
-    // Stamina Spend Limit per Action (p. 43)
+    // 1 minute is 5 Rounds
+    startFeature() {
+        this.featureCounter = 5;
+    }
+    isFeatureActive() {
+        return (
+            this.featureCounter > 0 &&
+            !this.isDead() &&
+            !this.statusConditions[StatusConditions.UNCONSCIOUS]
+        );
+    }
+
+    // Stamina and Mana Spend Limit per Action (p. 42-43)
     getSpendableSP() {
         return Math.min(this.SP, this.CM);
     }
-}
+    getSpendableMP() {
+        return Math.min(this.MP, this.CM);
+    }
 
-class SpellcasterCharacter extends PlayerCharacter {
-    // levelUpMP: MP gained on each level, starting with level 1
-    constructor({ levelUpMP, ...stats }) {
-        super({ ...stats, SP: 0, MP: sumUpToLevel(levelUpMP, stats.Lvl) });
+    // Damage of the main attack without Enhancements
+    getMainDamage(target) {
+        return this.mainAttack.damage;
+    }
+    useMainAttack({ target, bonusDamage = 0, bonusAdvantage = 0, bonusDice = [] }) {
+        return this.attack({
+            ...this.mainAttack,
+            target: target,
+            damage: this.getMainDamage(target) + bonusDamage,
+            bonusAdvantage: bonusAdvantage,
+            bonusDice: bonusDice
+        });
+    }
+    // One attack with everything that is left spent on the Damage Enhancement (p. 51 and 62):
+    // +1 damage per AP or SP and +2 damage per MP.
+    // Returns the target and the result, or false when there was nothing to attack.
+    attackWithEverything(enemyList, { bonusDamage = 0, bonusAdvantage = 0, bonusDice = [] } = {}) {
+        var target = this.approachTarget(enemyList);
+        if (target === false) {
+            return false;
+        }
+        var spentSP = this.getSpendableSP();
+        var spentMP = this.getSpendableMP();
+        bonusDamage += this.AP - 1 + spentSP + 2 * spentMP;
+        this.AP = 0;
+        this.SP -= spentSP;
+        this.MP -= spentMP;
+        var result = this.useMainAttack({ target, bonusDamage, bonusAdvantage, bonusDice });
+        return { target: target, ...result };
+    }
+    // Attack outside of the own turn that was granted by a Commander. It has Advantage, but no
+    // Enhancements. The Multiple Check Penalty doesn't apply to Reactions.
+    useCommandedAttack(enemyList) {
+        var attackChecksThisTurn = this.attackChecksThisTurn;
+        this.attackChecksThisTurn = 0;
+        this.useMainAttack({ target: this.determineTarget(enemyList), bonusAdvantage: 1 });
+        this.attackChecksThisTurn = attackChecksThisTurn;
+    }
+
+    // Other allies that are still standing and within 10 Spaces, which are 2 lines
+    getStandingAllies(allyList) {
+        return allyList.filter(
+            (ally) =>
+                ally !== this &&
+                ally.getHP() > 0 &&
+                this.getDistanceTo(ally) <= AttackRanges.RANGED
+        );
     }
 }
 
@@ -531,6 +647,10 @@ function getTier(level) {
         return 5;
     }
     return Math.floor(level / 5) + 1;
+}
+
+function pickRandom(array) {
+    return array[rollDice({ dice: array.length, advantage: 0 }) - 1];
 }
 
 // Rolls 1 additional die per Advantage (or Disadvantage when negative) and takes the best (or worst)
