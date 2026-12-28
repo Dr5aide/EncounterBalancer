@@ -5,8 +5,8 @@ var character_enemySide = [];
 var playerTurnsTaken = 0;
 var numberOfFights = 100;
 // Selected in the settings, either one of the AmbushTypes or randomAmbush
-var ambushSetting = AmbushTypes.NONE;
 const randomAmbush = "random";
+var ambushSetting = randomAmbush;
 // Ambush of the current fight and its outcome
 var ambush = AmbushTypes.NONE;
 var numberOfDefenders = 0;
