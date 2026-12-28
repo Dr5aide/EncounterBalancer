@@ -18,7 +18,6 @@ var additionalSpawnIndex = 1;
 var totalEasyWins = 0;
 var totalNormalWins = 0;
 var totalCloseWins = 0;
-var totalAllKnockedOut = 0;
 var totalTPKs = 0;
 
 function init() {
@@ -136,7 +135,6 @@ function resetStatistics() {
     totalEasyWins = 0;
     totalNormalWins = 0;
     totalCloseWins = 0;
-    totalAllKnockedOut = 0;
     totalTPKs = 0;
 }
 
@@ -150,9 +148,6 @@ function noteStatistics() {
             break;
         case ResultTypes.CLOSE_WIN:
             totalCloseWins++;
-            break;
-        case ResultTypes.ALL_KNOCKED_OUT:
-            totalAllKnockedOut++;
             break;
         case ResultTypes.TPK:
             totalTPKs++;
@@ -170,10 +165,6 @@ function displayStatistics() {
     document.getElementById("CloseWinField").innerHTML =
         '<span style="color: yellow;">Close win: ' +
         Math.round((totalCloseWins / numberOfFights) * 100) +
-        "%</span>";
-    document.getElementById("AllKnockedOutField").innerHTML =
-        '<span style="color: orange;">All KO: ' +
-        Math.round((totalAllKnockedOut / numberOfFights) * 100) +
         "%</span>";
     document.getElementById("TPKField").innerHTML =
         '<span style="color: red;">TPK: ' +
@@ -272,9 +263,6 @@ function getResultType() {
     if (numberOfPlayersAlive() == 0) {
         return ResultTypes.TPK;
     }
-    if (knockedOut == startingPlayers.length) {
-        return ResultTypes.ALL_KNOCKED_OUT;
-    }
     if (knockedOut == 0) {
         return ResultTypes.EASY_WIN;
     }
@@ -293,13 +281,11 @@ function getResult() {
                 '<span style="color: green;">' + numberOfPlayersKnockedOut() + " knocked out</span>"
             );
         case ResultTypes.CLOSE_WIN:
-            return (
-                '<span style="color: yellow;">' +
-                numberOfPlayersKnockedOut() +
-                " knocked out</span>"
-            );
-        case ResultTypes.ALL_KNOCKED_OUT:
-            return '<span style="color: orange;">All knocked out</span>';
+            var amount =
+                numberOfPlayersKnockedOut() == startingPlayers.length
+                    ? "All"
+                    : numberOfPlayersKnockedOut();
+            return '<span style="color: yellow;">' + amount + " knocked out</span>";
         case ResultTypes.TPK:
             return '<span style="color: red;">TPK</span>';
     }
